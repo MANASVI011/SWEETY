@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sweety
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?create .env}
+    ports: ["127.0.0.1:5434:5432"]
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "sweety"]
+      interval: 2s
+      retries: 15
+volumes:
+  data:
