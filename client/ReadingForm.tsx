@@ -25,6 +25,7 @@ export function ReadingForm({ draft, busy, error, close, save }: Props) {
   return (
     <form
       noValidate
+      onChange={() => setProblem("")}
       onSubmit={(e) => {
         e.preventDefault();
         const fields = new FormData(e.currentTarget);

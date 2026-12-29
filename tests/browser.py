@@ -76,6 +76,7 @@ with sync_playwright() as tool:
  see('Date cannot be in the future.')
  field('date','2026-10-15')
  field('value','92')
+ assert p.get_by_role('alert').inner_text()==''
  shot('11-add')
  p.route('**/api/readings',lambda route:route.abort(),times=1)
  click('Save reading')
@@ -89,6 +90,7 @@ with sync_playwright() as tool:
  field('value','93')
  click('Save reading')
  see('Morning (fasting) already has a reading for this date.')
+ p.locator('.notice').wait_for(state='hidden')
  shot('08-duplicate')
  click('Close')
  click('Edit Morning (fasting)')

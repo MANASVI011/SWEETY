@@ -10,7 +10,7 @@ Each phase is checked after its tests pass. Results below describe the version a
   - [x] Phase 3c — React form tests
 - [x] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
 - [x] Phase 5 — README, environment examples, API guide and repository review
-- [ ] Phase 6 — Screenshots, demo evidence and submission preparation
+- [x] Phase 6 — Screenshots, demo evidence and submission preparation
 - [ ] Manual review by Manasvi
 - [ ] Reply in the original Kenpath email thread by 31 December 2026
 
@@ -43,3 +43,23 @@ A fresh directory from the Git index passed npm ci --offline, schema setup, repe
 ### Phase 5 · Passed
 
 Confirmed the public default branch, README links, documented environment variables and Compose configuration. Checked main history paths for .env, private key files and node_modules. Fixed the Vite proxy matching api.ts and verified the complete browser suite through localhost:5173 with the documented development commands.
+
+## Manual review
+
+Use [the setup guide](README.md) with fictional information. Leave these boxes open until someone has run through the app manually.
+
+- [ ] Sign in as the seeded demo user. Select 15 October 2026. Check 80, 100, 120 and 130 mg/dl in slot order and a 107.5 average.
+- [ ] Confirm the fifth entry is rejected. Check that month to date shows six readings averaging 105.8 and previous month covers 1–30 September with four averaging 105.0.
+- [ ] Browse History in both directions. Open a date, then return to 2 October 2026.
+- [ ] Test blank, decimal, 39, 601 and future dates. Confirm that correcting the field clears its warning. Save 40 and edit to 600. Try a duplicate and confirm there is still only one reading.
+- [ ] Refresh the page, reselect the date and cancel deletion once before confirming. Check the empty report.
+- [ ] Sign out and create a second fictional account. Check the original account’s dates are empty for this user.
+- [ ] Review the public README and screenshots. Send the link and evidence only after review.
+
+## Optional scope
+
+Included bonuses are pagination, monthly line charts of daily averages, full Compose startup and React Testing Library. Redis caching, BullMQ reminder logs and doctor access are outside this version. The report query reads at most 124 rows per month. Adding a doctor role would require an explicit assignment and access policy.
+
+### Phase 6 · Passed
+
+Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fictional data. Corrected a stale input warning and reran the build and 17 checks. The first browser rerun overlapped the recording and detected its temporary entry. Verified six readings averaging 105.8 after cleanup, then reran the browser suite in isolation successfully. A draft reply is available separately. Manual sign-off and email delivery remain open.

@@ -2,7 +2,7 @@
 
 A personal glucose journal built with React, TypeScript, Vite, Express and PostgreSQL 16.
 
-[Phase results and manual checklist](PROGRESS.md) · [Screenshots](screenshots/)
+[Phase results and manual checklist](PROGRESS.md) · [Screenshots](screenshots/) · [Download the captioned demo (2 min 14 s)](demo/Sweety-demo.mp4)
 
 ![Daily report](screenshots/02-daily.png)
 
