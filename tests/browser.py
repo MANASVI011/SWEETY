@@ -4,7 +4,8 @@ with sync_playwright() as tool:
  b=tool.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(viewport={'width':1280,'height':940})
  p.set_default_timeout(7000)
- p.on('pageerror',lambda e:print(e))
+ errors=[]
+ p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto(os.getenv('SWEETY_URL','http://127.0.0.1:3031'))
  def click(name):p.get_by_role('button',name=name,exact=True).click()
  def field(name,val):p.locator('[name='+name+']').fill(val)
@@ -23,6 +24,7 @@ with sync_playwright() as tool:
  see('Glucose journal')
  day('2026-10-15')
  see('15 Oct 2026')
+ assert p.locator('.stats strong').all_text_contents()==['107.5','80','130','4']
  shot('02-daily')
  click('Add reading')
  field('value','95')
@@ -32,12 +34,14 @@ with sync_playwright() as tool:
  click('Close')
  click('Month to date')
  see('1 Oct 2026 – 15 Oct 2026')
+ assert p.locator('.stats strong').all_text_contents()==['105.8','80','130','6']
  shot('04-month-to-date')
  click('Previous month')
  see('1 Sept 2026 – 30 Sept 2026')
  assert p.locator('figure circle').count()==2
  assert '91.5 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
  assert '118.5 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
+ assert p.locator('.stats strong').all_text_contents()==['105.0','82','127','4']
  shot('05-previous')
  click('History')
  see('Page 1 of 3')
@@ -108,4 +112,5 @@ with sync_playwright() as tool:
  click('Previous month')
  see('Your session expired. Sign in again.')
  see('Sign in')
+ assert not errors,errors
  print('Browser flow passed')

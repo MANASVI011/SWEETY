@@ -8,7 +8,7 @@ Each phase is checked after its tests pass. Results below describe the version a
   - [x] Phase 3a — History across dates and page boundaries
   - [x] Phase 3b — App and database in Compose
   - [x] Phase 3c — React form tests
-- [ ] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
+- [x] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
 - [ ] Phase 5 — README, environment examples, API guide and repository review
 - [ ] Phase 6 — Screenshots, demo evidence and submission preparation
 - [ ] Manual review by Manasvi
@@ -35,3 +35,7 @@ Both services reached healthy status. Verified non-root app, seed login, cookie 
 ### Phase 3c · Passed
 
 Build and all 15 Node checks passed, including eight React Testing Library tests covering blank, out-of-range and fractional values, future dates, both valid boundaries, slot selection and edits surviving failed saves.
+
+### Phase 4 · Passed
+
+A fresh directory from the Git index passed npm ci --offline, schema setup, repeat seeding, TypeScript and Vite build, 17 checks and a complete desktop and mobile Chromium run. Two concurrent inserts produced one success and one conflict. Checked all three October 2026 report ranges and totals, empty ranges, rounding, January and leap February. Restart persistence was verified in 3b.

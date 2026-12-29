@@ -22,7 +22,7 @@ test("Sweety integration", async (t) => {
     b = request.agent(app);
   const email = crypto.randomUUID() + "@example.com";
   const user = { email, name: "Sam", password: "Test-only123" };
-  const date = "2024-10-15";
+  const date = "2026-10-15";
   const daily = "/api/reports?type=daily&date=" + date;
   const path = "/api/readings";
   const add = (slot: number, value: number, d = date) =>
@@ -70,8 +70,8 @@ test("Sweety integration", async (t) => {
     await add(4, 90).expect(400);
     for (const d of ["2023-02-29", "2999-01-01"])
       await add(0, 90, d).expect(400);
-    await add(0, 40, "2024-09-01").expect(201);
-    await add(1, 600, "2024-09-30").expect(201);
+    await add(0, 40, "2026-09-01").expect(201);
+    await add(1, 600, "2026-09-30").expect(201);
   });
   const key = path + "/" + (await add(0, 80).expect(201)).body.id;
   await t.test("ownership, duplicates and updates", async () => {
@@ -113,11 +113,19 @@ test("Sweety integration", async (t) => {
       r.items.map((i: any) => i.slot),
       [0, 1, 2, 3],
     );
-    await add(0, 90, "2024-10-01");
-    await add(0, 90, "2024-10-16");
-    assert.equal((await a.get(daily.replace("daily", "mtd"))).body.count, 5);
+    await add(0, 90, "2026-10-01");
+    await add(0, 90, "2026-10-16");
+    const mtd = (await a.get(daily.replace("daily", "mtd")).expect(200)).body;
+    assert.deepEqual(
+      [mtd.start, mtd.end, mtd.count, mtd.avg],
+      ["2026-10-01", date, 5, 104],
+    );
     const monthly = daily.replace("daily", "monthly");
-    assert.equal((await a.get(monthly)).body.count, 2);
+    const prev = (await a.get(monthly).expect(200)).body;
+    assert.deepEqual(
+      [prev.start, prev.end, prev.count, prev.min, prev.max, prev.avg],
+      ["2026-09-01", "2026-09-30", 2, 40, 600, 320],
+    );
     for (const [d, end] of [
       ["2024-03-15", "2024-02-29"],
       ["2024-01-01", "2023-12-31"],
@@ -127,5 +135,38 @@ test("Sweety integration", async (t) => {
     assert.equal((await a.get(daily)).body.min, 60);
     await a.delete(key).send({}).expect(200);
     assert.equal((await a.get(daily)).body.count, 3);
+  });
+  await t.test(
+    "concurrent writes allow one reading and a different owner can use the same slot",
+    async () => {
+      const raceDay = "2026-08-03";
+      const results = await Promise.all([
+        add(0, 89, raceDay),
+        add(0, 89, raceDay),
+      ]);
+      assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+      const owner = (
+        await db.query("SELECT id FROM users WHERE email=$1", [email])
+      ).rows[0].id;
+      await b
+        .post(path)
+        .send({ user_id: owner, date: raceDay, slot: 0, value: 148 })
+        .expect(201);
+      const report = daily.replace(date, raceDay);
+      assert.equal((await a.get(report)).body.avg, 89);
+      assert.equal((await b.get(report)).body.avg, 148);
+    },
+  );
+  await t.test("empty reports, invalid ranges and rounding", async () => {
+    for (const type of ["daily", "mtd", "monthly"]) {
+      const r = (await b.get(daily.replace("daily", type)).expect(200)).body;
+      assert.deepEqual(
+        [r.count, r.avg, r.min, r.max, r.items],
+        [0, null, null, null, []],
+      );
+    }
+    await a.get(daily.replace("daily", "weekly")).expect(400);
+    await a.get(daily.replace(date, "2026-02-29")).expect(400);
+    assert.equal((await a.get(daily)).body.avg, 116.7);
   });
 });
