@@ -7,7 +7,8 @@
     "server": "tsx watch --env-file=.env server/index.ts",
     "client": "vite client",
     "build": "tsc && vite build client",
-    "test": "tsx --env-file=.env --test server/*.test.ts"
+    "test": "tsx --env-file=.env --test server/*.test.ts",
+    "seed": "node --env-file=.env db/seed.mjs"
   },
   "keywords": [],
   "author": "",
