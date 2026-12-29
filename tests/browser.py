@@ -16,7 +16,7 @@ with sync_playwright() as tool:
  field('email','maya@example.test')
  field('password','DemoOnly42!')
  click('Sign in')
- see('107.5')
+ see('Glucose journal')
  day('2024-10-15')
  see('15 Oct 2024')
  shot('02-daily')
@@ -31,6 +31,9 @@ with sync_playwright() as tool:
  shot('04-month-to-date')
  click('Previous month')
  see('1 Sept 2024 – 30 Sept 2024')
+ assert p.locator('figure circle').count()==2
+ assert '91.5 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
+ assert '118.5 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
  shot('05-previous')
  click('Daily')
  see('107.5')

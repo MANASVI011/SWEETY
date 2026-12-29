@@ -1,3 +1,4 @@
+import { Trend } from "./Trend";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -300,6 +301,9 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                 <p>No readings for this {daily ? "day" : "period"} yet.</p>
               )}
             </article>
+            {!daily && report.count > 0 && (
+              <Trend items={report.items} end={report.end} />
+            )}
             <section>
               <h2>{daily ? "Daily readings" : "Reading history"}</h2>
               <button

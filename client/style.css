@@ -286,3 +286,21 @@ form > button {
     font-size: 11px;
   }
 }
+figure {
+  background: white;
+  border: 1px solid #dfebe8;
+  border-radius: 18px;
+  margin: -10px 0 24px;
+  padding: 18px;
+}
+figcaption {
+  font-weight: 600;
+}
+figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 235px;
+  fill: #567370;
+  font-size: 20px;
+}
