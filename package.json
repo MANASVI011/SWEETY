@@ -7,7 +7,7 @@
     "server": "tsx watch --env-file=.env server/index.ts",
     "client": "vite client",
     "build": "tsc && vite build client",
-    "test": "tsx --env-file=.env --test server/*.test.ts",
+    "test": "tsx --env-file=.env --test server/*.test.ts tests/*.test.tsx",
     "seed": "node --env-file=.env db/seed.mjs",
     "browser": "tsx --env-file=.env server/browser.ts"
   },
@@ -25,14 +25,18 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/bcrypt": "^6.0.0",
     "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.6",
+    "@types/jsdom": "^30.0.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/supertest": "^7.2.1",
+    "jsdom": "^31.3.0",
     "lucide-react": "^1.96.0",
     "prettier": "^3.10.3",
     "supertest": "^7.3.2",

@@ -9,5 +9,5 @@
     "jsx": "react-jsx",
     "skipLibCheck": true
   },
-  "include": ["client", "server", "db"]
+  "include": ["client", "server", "db", "tests"]
 }

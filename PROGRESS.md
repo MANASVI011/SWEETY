@@ -4,10 +4,10 @@ Each phase is checked after its tests pass. Results below describe the version a
 
 - [x] Phase 1 — Reading validation, duplicate messages, expired sessions, network recovery, authentication review and 2026 demo dates
 - [x] Phase 2 — Responsive journal, keyboard controls, password visibility, save feedback, deletion confirmation and chart labels
-- [ ] Phase 3 — Paginated history, full Compose startup and React Testing Library
+- [x] Phase 3 — Paginated history, full Compose startup and React Testing Library
   - [x] Phase 3a — History across dates and page boundaries
   - [x] Phase 3b — App and database in Compose
-  - [ ] Phase 3c — React form tests
+  - [x] Phase 3c — React form tests
 - [ ] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
 - [ ] Phase 5 — README, environment examples, API guide and repository review
 - [ ] Phase 6 — Screenshots, demo evidence and submission preparation
@@ -31,3 +31,7 @@ Seven Node checks, build and Chromium passed. Tested a second user, invalid page
 ### Phase 3b · Passed
 
 Both services reached healthy status. Verified non-root app, seed login, cookie and readings after restarting both containers, plus the complete browser flow. This Cloud builder rejected the registry certificate, so the test used a temporary build with npm ci --offline and a read-only cache. Standard online Docker dependency download remains unverified here.
+
+### Phase 3c · Passed
+
+Build and all 15 Node checks passed, including eight React Testing Library tests covering blank, out-of-range and fractional values, future dates, both valid boundaries, slot selection and edits surviving failed saves.
