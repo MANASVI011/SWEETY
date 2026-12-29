@@ -2,11 +2,13 @@
 
 A personal glucose journal built with React, TypeScript, Vite, Express and PostgreSQL 16.
 
+[Phase results and manual checklist](PROGRESS.md) · [Screenshots](screenshots/)
+
 ![Daily report](screenshots/02-daily.png)
 
 ## Docker quick start
 
-Create .env as described below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo account and serves the built frontend and API. Run `docker compose stop` before switching to local development.
+Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo account and serves the built frontend and API. Run `docker compose stop` before switching to local development.
 
 ## Run locally
 
@@ -41,17 +43,30 @@ If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting t
 
 [Browse all screenshots](screenshots/)
 
+## Configuration
+
+| Variable | Default or purpose |
+| --- | --- |
+| POSTGRES_PASSWORD | Required in .env before creating the database volume |
+| DB_HOST and DB_PORT | 127.0.0.1 and 5434 locally. Compose connects internally to db on 5432 |
+| APP_PORT | Host port for the Compose web app, default 3000 |
+| NODE_ENV | development locally. test selects sweety_test for the server and seed. production requires HTTPS |
+| LISTEN_HOST and SERVE_CLIENT | Local API defaults to 127.0.0.1 and false. Compose overrides both to serve the frontend within the container |
+| TEST_PORT | Browser test server port, default 3031 |
+| SWEETY_URL | Optional browser script URL. Export it in the shell if TEST_PORT changes |
+
 ## How it works
 
 - db/setup.mjs creates sweety_test and applies db/schema.sql to sweety and sweety_test. PostgreSQL constrains glucose and permits slots 0–3 in display order. Uniqueness across owner, date and slot prevents duplicates under concurrent requests and limits each day to four readings.
 - server/app.ts handles POST /api/auth/register, /login and /logout under /api/auth, plus GET /api/auth/me. Registration signs in immediately. Emails are trimmed and lowercased. Passwords require eight characters and at most 72 UTF-8 bytes for bcrypt. Only hashes are stored. A random HttpOnly SameSite=Strict cookie identifies a revocable seven-day session by its digest. Mutations require JSON, including an empty JSON object for logout and deletion.
 - server/readings.ts takes ownership from the session. GET /api/readings?date=2026-10-15 lists a day. POST /api/readings and PATCH /api/readings/:id accept the full object `{"date":"2026-10-15","slot":0,"value":80}`. DELETE /api/readings/:id removes one owned record. Missing and inaccessible IDs both return 404.
+- `GET /api/readings?page=1&limit=20` returns page, limit, total and items in descending date order and then slot order. Page starts at 1. Limit defaults to 20 and accepts 1–100. The History tab requests five at a time and View day opens the associated daily report. A date query alone preserves the original array response.
 - GET /api/reports?type=monthly&date=2026-10-15 accepts daily, mtd or monthly. Inclusive date bounds select at most 124 rows, so the server can calculate all statistics from the same result. Empty ranges return null statistics. The UI formats averages to one decimal.
 - client/main.tsx handles sign-in, dashboard, tabs and the reading dialog. Saving opens the affected day. Database conflicts return 409 and leave the form open.
 
 ## Verification
 
-Run npm test after database setup. Node's test runner and Supertest exercise the real API against sweety_test. npm run build type-checks and bundles the frontend.
+Run `npm test` after database setup. This includes React Testing Library with jsdom for the reading form. Node's test runner and Supertest exercise the real API against sweety_test. npm run build type-checks and bundles the frontend.
 
 Optional browser regression on Linux with Python 3, Playwright and Chromium at /usr/bin/chromium, from the project root after building:
 
@@ -63,6 +78,10 @@ npm run browser
 ```
 
 In another terminal run `/tmp/sweety-check/bin/python tests/browser.py`. This uses the built client on port 3031 and sweety_test, creates a fictional test account and refreshes screenshots. Run against an unchanged seeded fixture. Stop the browser test server with Ctrl+C.
+
+## Manual acceptance checks
+
+Use 15 October 2026. Daily should show 107.5 mg/dl for four readings. Month to date should show 105.8 for six. Previous month should cover 1–30 September and show 105.0 for four. History should open each recorded day. Try 39, 40, 600, 601, a decimal, a blank value and a future date on an empty day. Sign out and check that a second account has its own journal.
 
 ## Notes
 

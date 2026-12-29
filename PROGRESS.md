@@ -9,7 +9,7 @@ Each phase is checked after its tests pass. Results below describe the version a
   - [x] Phase 3b — App and database in Compose
   - [x] Phase 3c — React form tests
 - [x] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
-- [ ] Phase 5 — README, environment examples, API guide and repository review
+- [x] Phase 5 — README, environment examples, API guide and repository review
 - [ ] Phase 6 — Screenshots, demo evidence and submission preparation
 - [ ] Manual review by Manasvi
 - [ ] Reply in the original Kenpath email thread by 31 December 2026
@@ -39,3 +39,7 @@ Build and all 15 Node checks passed, including eight React Testing Library tests
 ### Phase 4 · Passed
 
 A fresh directory from the Git index passed npm ci --offline, schema setup, repeat seeding, TypeScript and Vite build, 17 checks and a complete desktop and mobile Chromium run. Two concurrent inserts produced one success and one conflict. Checked all three October 2026 report ranges and totals, empty ranges, rounding, January and leap February. Restart persistence was verified in 3b.
+
+### Phase 5 · Passed
+
+Confirmed the public default branch, README links, documented environment variables and Compose configuration. Checked main history paths for .env, private key files and node_modules. Fixed the Vite proxy matching api.ts and verified the complete browser suite through localhost:5173 with the documented development commands.
