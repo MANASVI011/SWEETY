@@ -1,3 +1,4 @@
+import { readings } from "./readings";
 import bcrypt from "bcrypt";
 import cookieParser from "cookie-parser";
 import { z } from "zod";
@@ -101,7 +102,7 @@ export function createApp(db: Pool) {
     next();
   });
   app.get("/api/auth/me", (_, res) => res.json({ name: res.locals.user.name }));
-  // routes
+  app.use("/api", readings(db));
   const errors: ErrorRequestHandler = (err, req, res, next) => {
     if (err instanceof z.ZodError)
       return res.status(400).json({ error: err.issues[0].message });
