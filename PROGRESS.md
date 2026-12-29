@@ -3,7 +3,7 @@
 Each phase is checked after its tests pass. Results below describe the version at each checkpoint.
 
 - [x] Phase 1 — Reading validation, duplicate messages, expired sessions, network recovery, authentication review and 2026 demo dates
-- [ ] Phase 2 — Responsive journal, keyboard controls, password visibility, save feedback, deletion confirmation and chart labels
+- [x] Phase 2 — Responsive journal, keyboard controls, password visibility, save feedback, deletion confirmation and chart labels
 - [ ] Phase 3 — Paginated history, full Compose startup and React Testing Library
 - [ ] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
 - [ ] Phase 5 — README, environment examples, API guide and repository review
@@ -16,3 +16,7 @@ Each phase is checked after its tests pass. Results below describe the version a
 ### Phase 1 · Passed
 
 Build, six Node checks and Chromium passed on an isolated PostgreSQL instance. Verified bcrypt storage, rejected cross-site writes, isolation, invalid and duplicate inputs, full days, failed save with retry, persistence, logout and session expiry. The 2026 fixture has a new email to preserve older demo accounts.
+
+### Phase 2 · Passed
+
+Build, six Node checks and Chromium passed. Checked password visibility, save and delete messages, Escape cancellation, Enter registration, the chart and a 375 px layout. Inspected login, mobile and confirmation screenshots.

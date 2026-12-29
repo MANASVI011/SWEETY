@@ -21,7 +21,7 @@ export function Trend({ items, end }: { items: Sample[]; end: string }) {
   return (
     <figure>
       <figcaption>
-        Daily averages <small>mg/dl · recorded days only</small>
+        Daily averages <small>mg/dl · day of month · recorded days only</small>
       </figcaption>
       <svg
         viewBox="0 0 610 195"

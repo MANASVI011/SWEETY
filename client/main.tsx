@@ -1,3 +1,4 @@
+import { DeleteDialog } from "./DeleteDialog";
 import { ReadingForm, type Entry } from "./ReadingForm";
 import { slots, today } from "../shared/readings";
 import { Trend } from "./Trend";
@@ -57,6 +58,7 @@ const brand = (
 );
 function App() {
   const [name, user] = useState<string | null>(null);
+  const [visible, reveal] = useState(false);
   const [signup, toggle] = useState(false);
   const [busy, wait] = useState(false);
   const [error, warn] = useState("");
@@ -64,6 +66,7 @@ function App() {
     const expired = () => {
       user("");
       toggle(false);
+      reveal(false);
       warn("Your session expired. Sign in again.");
     };
     window.addEventListener("session-expired", expired);
@@ -83,6 +86,7 @@ function App() {
         exit={() => {
           user("");
           toggle(false);
+          reveal(false);
         }}
       />
     );
@@ -128,24 +132,37 @@ function App() {
           Email
           <input name="email" type="email" required />
         </label>
-        <label>
-          Password
+        <div className="password">
+          <label htmlFor="password">Password</label>
           <input
-            type="password"
+            id="password"
+            autoComplete={signup ? "new-password" : "current-password"}
+            type={visible ? "text" : "password"}
             name="password"
             required
             minLength={signup ? 8 : 1}
             placeholder={signup ? "At least 8 characters" : ""}
           />
-        </label>
+          <button
+            type="button"
+            className="plain"
+            aria-label={visible ? "Hide password" : "Show password"}
+            onClick={() => reveal(!visible)}
+          >
+            {visible ? "Hide" : "Show"}
+          </button>
+        </div>
         <div role="alert">{error}</div>
-        <button disabled={busy}>{signup ? "Create account" : "Sign in"}</button>
+        <button disabled={busy}>
+          {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
+        </button>
         <button
           disabled={busy}
           className="plain"
           type="button"
           onClick={() => {
             toggle(!signup);
+            reveal(false);
             warn("");
           }}
         >
@@ -163,6 +180,13 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
   const [revision, reload] = useState(0);
   const [error, warn] = useState("");
   const [busy, wait] = useState(false);
+  const [remove, ask] = useState<Entry>();
+  const [notice, notify] = useState("");
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = setTimeout(() => notify(""), 3500);
+    return () => clearTimeout(timeout);
+  }, [notice]);
   const [draft, edit] = useState<Entry>();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -186,6 +210,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
   }, [draft]);
   async function perform(action: () => Promise<void>) {
     wait(true);
+    notify("");
     warn("");
     try {
       await action();
@@ -229,6 +254,9 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
         </section>
       </header>
       <main>
+        <div role="status" className="notice">
+          {notice}
+        </div>
         <section className="intro">
           <div>
             <p>Hello, {name}</p>
@@ -256,7 +284,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
             );
           })}
         </nav>
-        {!draft && error && (
+        {!draft && !remove && error && (
           <div role="alert">
             {error} <button onClick={refresh}>Retry</button>
           </div>
@@ -264,7 +292,11 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
         {!day ? (
           <p>Choose a date.</p>
         ) : !report ? (
-          !error && <p>Loading…</p>
+          !error && (
+            <p className="loading" role="status">
+              Loading readings…
+            </p>
+          )
         ) : (
           <>
             <article>
@@ -353,19 +385,8 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                           disabled={busy}
                           aria-label={"Delete " + label}
                           onClick={() => {
-                            if (
-                              confirm(
-                                "Delete " +
-                                  label +
-                                  " for " +
-                                  display(r.date) +
-                                  "?",
-                              )
-                            )
-                              perform(async () => {
-                                await api("readings/" + r.id, "DELETE");
-                                refresh();
-                              });
+                            warn("");
+                            ask(r);
                           }}
                         >
                           <Trash2 />
@@ -390,6 +411,25 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
           </>
         )}
       </main>
+      {remove && (
+        <DeleteDialog
+          item={remove}
+          busy={busy}
+          error={error}
+          onClose={() => {
+            ask(undefined);
+            warn("");
+          }}
+          onConfirm={() =>
+            perform(async () => {
+              await api("readings/" + remove.id, "DELETE");
+              ask(undefined);
+              notify("Reading deleted.");
+              refresh();
+            })
+          }
+        />
+      )}
       {draft && (
         <dialog
           aria-labelledby="reading-title"
@@ -418,6 +458,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                   data,
                 );
                 edit(undefined);
+                notify(draft.id ? "Reading updated." : "Reading saved.");
                 tab("daily");
                 date(data.date);
                 refresh();

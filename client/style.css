@@ -304,3 +304,91 @@ figure svg {
   fill: #567370;
   font-size: 20px;
 }
+:focus-visible {
+  outline: 3px solid #10786e;
+  outline-offset: 3px;
+}
+.password {
+  position: relative;
+  margin: 18px 0;
+}
+.password label {
+  margin: 0;
+}
+.password input {
+  padding-right: 75px;
+}
+.password button {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+}
+.intro p {
+  overflow-wrap: anywhere;
+}
+.auth form,
+article,
+.list,
+figure {
+  box-shadow: 0 8px 22px #103f3b08;
+}
+.auth form {
+  border-top: 4px solid #08776a;
+}
+.list section:hover {
+  background: #fafdfc;
+}
+.stats,
+.list b {
+  font-variant-numeric: tabular-nums;
+}
+.confirm {
+  padding: 24px;
+}
+.confirm p,
+.confirm section {
+  margin: 14px 0;
+}
+.danger {
+  background: #ab332c;
+}
+.notice:not(:empty) {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #164e49;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 14px;
+  z-index: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.loading {
+  margin: 24px 0;
+}
+@media (max-width: 620px) {
+  .list .plain {
+    min-width: 38px;
+    min-height: 42px;
+  }
+  .list section {
+    padding: 12px 6px;
+  }
+  .title {
+    margin-left: 4px;
+  }
+  .intro input {
+    width: 100%;
+  }
+  figure {
+    padding: 12px;
+  }
+  figcaption small {
+    display: block;
+  }
+  figure svg {
+    font-size: 23px;
+  }
+}
