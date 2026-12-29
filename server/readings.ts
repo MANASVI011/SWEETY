@@ -1,9 +1,14 @@
+import {
+  today,
+  slots,
+  validValue,
+  rangeError,
+  missingError,
+} from "../shared/readings";
 import { Router } from "express";
 import { z } from "zod";
 import type { Pool } from "pg";
 
-const today = () =>
-  new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" });
 const date = z.iso
   .date()
   .refine((d) => d >= "0001-02-01", "Choose a valid calendar date.")
@@ -11,12 +16,7 @@ const date = z.iso
 const reading = z.object({
   date,
   slot: z.number().int().min(0).max(3),
-  value: z
-    .number({ error: "Please enter a glucose value." })
-    .refine(
-      (v) => Number.isInteger(v) && v >= 40 && v <= 600,
-      "Enter a whole number from 40 to 600 mg/dl.",
-    ),
+  value: z.number({ error: missingError }).refine(validValue, rangeError),
 });
 const id = z.coerce.number().int().positive().max(2147483647);
 const fields = "id,reading_date::text as date,slot,glucose as value";
@@ -58,7 +58,7 @@ export function readings(db: Pool) {
             error:
               result.rowCount === 4
                 ? "You can add only 4 readings per day."
-                : "This slot already has a reading for that date.",
+                : slots[slot] + " already has a reading for this date.",
           });
         }
       },

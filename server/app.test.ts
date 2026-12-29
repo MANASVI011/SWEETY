@@ -38,6 +38,16 @@ test("Sweety integration", async (t) => {
     await a.get(daily).expect(401);
     await a.get(path).expect(401);
     await a.post("/api/auth/register").send(user).expect(200);
+    const stored = await db.query(
+      "SELECT password_hash FROM users WHERE email=$1",
+      [email],
+    );
+    assert.match(stored.rows[0].password_hash, /^\$2[aby]\$/);
+    await a
+      .post(path)
+      .set("Sec-Fetch-Site", "cross-site")
+      .send({ date, slot: 1, value: 80 })
+      .expect(403);
     await a.post("/api/auth/logout").send({}).expect(200);
     await a.get("/api/auth/me").expect(401);
     await a
@@ -72,7 +82,7 @@ test("Sweety integration", async (t) => {
       .send({ date, slot: 1, value: 79, user_id: 1 })
       .expect(404);
     await b.delete(key).send({}).expect(404);
-    assert.match((await add(0, 90).expect(409)).body.error, /slot/);
+    assert.match((await add(0, 90).expect(409)).body.error, /Morning/);
     await add(3, 130);
     await add(1, 100);
     await add(2, 120);

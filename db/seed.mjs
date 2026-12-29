@@ -9,7 +9,7 @@ try {
   await db.query("BEGIN");
   const { rows } = await db.query(
     "INSERT INTO users(name,email,password_hash) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id",
-    ["Maya", "maya@example.test", await bcrypt.hash("DemoOnly42!", 12)],
+    ["Maya", "maya2026@example.test", await bcrypt.hash("DemoOnly42!", 12)],
   );
   if (rows.length) {
     const day = new Date().toLocaleDateString("sv-SE", {
@@ -17,10 +17,10 @@ try {
     });
     for (const [date, values] of [
       [day, [80, 100, 120, 130]],
-      ["2024-10-15", [80, 100, 120, 130]],
-      ["2024-10-01", [90, 115]],
-      ["2024-09-01", [82, 101]],
-      ["2024-09-30", [110, 127]],
+      ["2026-10-15", [80, 100, 120, 130]],
+      ["2026-10-01", [90, 115]],
+      ["2026-09-01", [82, 101]],
+      ["2026-09-30", [110, 127]],
     ]) {
       for (const [slot, value] of values.entries())
         await db.query(

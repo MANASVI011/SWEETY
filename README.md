@@ -22,17 +22,17 @@ npm run server
 ```
 
 5. Leave the server running. Open a second terminal in the same folder and run `npm run client`. Open the local URL Vite prints, usually http://localhost:5173. The Vite proxy sends /api to port 3000. Visit /api/health through Vite to check connectivity.
-6. Sign in with **maya@example.test** and **DemoOnly42!** for fictional data. The local seed leaves any existing account untouched. Use a new account for your own tests.
+6. Sign in with **maya2026@example.test** and **DemoOnly42!** for fictional data. The local seed leaves any existing account untouched. Use a new account for your own tests.
 7. Stop each terminal with Ctrl+C. Run `docker compose stop` to retain data. Next time run `docker compose up -d --wait` and start the two servers again.
 
 If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting the API. If Docker reports an authentication failure, check the password used when creating the volume. Running npm run db again safely creates missing tables. No manual SQL import is needed.
 
 ## Demo in two minutes
 
-1. Select 15 October 2024. Morning (fasting), After breakfast, After lunch and After dinner show 80, 100, 120 and 130 mg/dl. Verify average 107.5, low 80, high 130 and count 4.
+1. Select 15 October 2026. Morning (fasting), After breakfast, After lunch and After dinner show 80, 100, 120 and 130 mg/dl. Verify average 107.5, low 80, high 130 and count 4.
 2. Try Add reading with 95. The full day error preserves the form. Close it.
 3. Month to date covers 1–15 October with six readings. Previous month covers 1–30 September with four readings.
-4. Return to Daily and choose 2 October 2024. Add 92 for Morning. Try adding Morning again to see the duplicate warning. Close the dialog.
+4. Return to Daily and choose 2 October 2026. Add 92 for Morning. Try adding Morning again to see the duplicate warning. Close the dialog.
 5. Edit 92 to 115, then delete the entry and confirm the empty state. Sign out. Use a second account to verify isolation.
 
 [Browse all screenshots](screenshots/)
@@ -41,8 +41,8 @@ If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting t
 
 - db/setup.mjs creates sweety_test and applies db/schema.sql to sweety and sweety_test. PostgreSQL constrains glucose and permits slots 0–3 in display order. Uniqueness across owner, date and slot prevents duplicates under concurrent requests and limits each day to four readings.
 - server/app.ts handles POST /api/auth/register, /login and /logout under /api/auth, plus GET /api/auth/me. Registration signs in immediately. Emails are trimmed and lowercased. Passwords require eight characters and at most 72 UTF-8 bytes for bcrypt. Only hashes are stored. A random HttpOnly SameSite=Strict cookie identifies a revocable seven-day session by its digest. Mutations require JSON, including an empty JSON object for logout and deletion.
-- server/readings.ts takes ownership from the session. GET /api/readings?date=2024-10-15 lists a day. POST /api/readings and PATCH /api/readings/:id accept the full object `{"date":"2024-10-15","slot":0,"value":80}`. DELETE /api/readings/:id removes one owned record. Missing and inaccessible IDs both return 404.
-- GET /api/reports?type=monthly&date=2024-10-15 accepts daily, mtd or monthly. Inclusive date bounds select at most 124 rows, so the server can calculate all statistics from the same result. Empty ranges return null statistics. The UI formats averages to one decimal.
+- server/readings.ts takes ownership from the session. GET /api/readings?date=2026-10-15 lists a day. POST /api/readings and PATCH /api/readings/:id accept the full object `{"date":"2026-10-15","slot":0,"value":80}`. DELETE /api/readings/:id removes one owned record. Missing and inaccessible IDs both return 404.
+- GET /api/reports?type=monthly&date=2026-10-15 accepts daily, mtd or monthly. Inclusive date bounds select at most 124 rows, so the server can calculate all statistics from the same result. Empty ranges return null statistics. The UI formats averages to one decimal.
 - client/main.tsx handles sign-in, dashboard, tabs and the reading dialog. Saving opens the affected day. Database conflicts return 409 and leave the form open.
 
 ## Verification

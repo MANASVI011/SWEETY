@@ -1,3 +1,5 @@
+import { ReadingForm, type Entry } from "./ReadingForm";
+import { slots, today } from "../shared/readings";
 import { Trend } from "./Trend";
 import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -11,32 +13,17 @@ import {
   Pencil,
   Trash2,
   LogOut,
-  X,
   Activity,
 } from "lucide-react";
 import "./style.css";
 
-const slots = [
-  "Morning (fasting)",
-  "After breakfast",
-  "After lunch",
-  "After dinner",
-];
 const icons = [Sunrise, Coffee, Sun, Moon];
-const today = () =>
-  new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Kolkata" });
 const display = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
-type Entry = {
-  id?: number;
-  date: string;
-  slot: number;
-  value: number | string;
-};
 type Report = {
   start: string;
   end: string;
@@ -54,7 +41,11 @@ async function api(path: string, method = "GET", data = {}) {
   }).catch(() => {
     throw Error("Connection failed. Please try again.");
   });
-  const body = await response.json();
+  if (response.status === 401 && !path.startsWith("auth/"))
+    window.dispatchEvent(new Event("session-expired"));
+  const body = await response.json().catch(() => {
+    throw Error("Server unavailable. Please try again.");
+  });
   if (!response.ok) throw Error(body.error || "Please try again.");
   return body;
 }
@@ -70,12 +61,19 @@ function App() {
   const [busy, wait] = useState(false);
   const [error, warn] = useState("");
   useEffect(() => {
+    const expired = () => {
+      user("");
+      toggle(false);
+      warn("Your session expired. Sign in again.");
+    };
+    window.addEventListener("session-expired", expired);
     api("auth/me")
       .then((u) => user(u.name))
       .catch((e) => {
         user("");
         if (e.message !== "Sign in to continue.") warn(e.message);
       });
+    return () => window.removeEventListener("session-expired", expired);
   }, []);
   if (name === null) return <main>Loading…</main>;
   if (name)
@@ -394,6 +392,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
       </main>
       {draft && (
         <dialog
+          aria-labelledby="reading-title"
           ref={dialog}
           onCancel={(e) => {
             if (busy) e.preventDefault();
@@ -403,15 +402,15 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
             }
           }}
         >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              const data = {
-                date: String(f.get("date")),
-                slot: Number(f.get("slot")),
-                value: Number(f.get("value")),
-              };
+          <ReadingForm
+            draft={draft}
+            error={error}
+            busy={busy}
+            close={() => {
+              edit(undefined);
+              warn("");
+            }}
+            save={(data) => {
               perform(async () => {
                 await api(
                   "readings" + (draft.id ? "/" + draft.id : ""),
@@ -424,58 +423,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                 refresh();
               });
             }}
-          >
-            <section>
-              <h2>{draft.id ? "Edit" : "Add"} reading</h2>
-              <button
-                disabled={busy}
-                type="button"
-                className="plain"
-                aria-label="Close"
-                onClick={() => {
-                  edit(undefined);
-                  warn("");
-                }}
-              >
-                <X />
-              </button>
-            </section>
-            <label>
-              Date
-              <input
-                name="date"
-                required
-                type="date"
-                max={today()}
-                defaultValue={draft.date}
-              />
-            </label>
-            <label>
-              Time slot
-              <select name="slot" defaultValue={draft.slot}>
-                {slots.map((s, i) => (
-                  <option key={s} value={i}>
-                    {s}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Glucose (mg/dl)
-              <input
-                name="value"
-                required
-                type="number"
-                min="40"
-                max="600"
-                step="1"
-                placeholder="40–600"
-                defaultValue={draft.value}
-              />
-            </label>
-            <div role="alert">{error}</div>
-            <button disabled={busy}>Save reading</button>
-          </form>
+          />
         </dialog>
       )}
     </>

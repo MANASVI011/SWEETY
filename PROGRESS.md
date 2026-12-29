@@ -1,0 +1,18 @@
+# Sweety delivery checklist
+
+Each phase is checked after its tests pass. Results below describe the version at each checkpoint.
+
+- [x] Phase 1 — Reading validation, duplicate messages, expired sessions, network recovery, authentication review and 2026 demo dates
+- [ ] Phase 2 — Responsive journal, keyboard controls, password visibility, save feedback, deletion confirmation and chart labels
+- [ ] Phase 3 — Paginated history, full Compose startup and React Testing Library
+- [ ] Phase 4 — End-to-end regression, calendar boundaries, isolation, restart and clean installation
+- [ ] Phase 5 — README, environment examples, API guide and repository review
+- [ ] Phase 6 — Screenshots, demo evidence and submission preparation
+- [ ] Manual review by Manasvi
+- [ ] Reply in the original Kenpath email thread by 31 December 2026
+
+## Test record
+
+### Phase 1 · Passed
+
+Build, six Node checks and Chromium passed on an isolated PostgreSQL instance. Verified bcrypt storage, rejected cross-site writes, isolation, invalid and duplicate inputs, full days, failed save with retry, persistence, logout and session expiry. The 2026 fixture has a new email to preserve older demo accounts.

@@ -7,4 +7,4 @@ const db = new pg.Pool(connection("sweety_test"));
 express()
   .use(express.static("client/dist"))
   .use(createApp(db))
-  .listen(3031, "127.0.0.1");
+  .listen(Number(process.env.TEST_PORT || 3031), "127.0.0.1");
