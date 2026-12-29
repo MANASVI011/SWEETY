@@ -4,6 +4,10 @@ A personal glucose journal built with React, TypeScript, Vite, Express and Postg
 
 ![Daily report](screenshots/02-daily.png)
 
+## Docker quick start
+
+Create .env as described below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo account and serves the built frontend and API. Run `docker compose stop` before switching to local development.
+
 ## Run locally
 
 1. Install Node.js 24 with npm, Git and Docker Desktop or Docker Engine with Compose v2. Start Docker. Open a terminal in the directory containing package.json.
@@ -13,7 +17,7 @@ A personal glucose journal built with React, TypeScript, Vite, Express and Postg
 
 ```sh
 npm ci
-docker compose up -d --wait
+docker compose up -d --wait db
 npm run db
 npm run seed
 npm test
@@ -23,7 +27,7 @@ npm run server
 
 5. Leave the server running. Open a second terminal in the same folder and run `npm run client`. Open the local URL Vite prints, usually http://localhost:5173. The Vite proxy sends /api to port 3000. Visit /api/health through Vite to check connectivity.
 6. Sign in with **maya2026@example.test** and **DemoOnly42!** for fictional data. The local seed leaves any existing account untouched. Use a new account for your own tests.
-7. Stop each terminal with Ctrl+C. Run `docker compose stop` to retain data. Next time run `docker compose up -d --wait` and start the two servers again.
+7. Stop each terminal with Ctrl+C. Run `docker compose stop` to retain data. Next time run `docker compose up -d --wait db` and start the two servers again.
 
 If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting the API. If Docker reports an authentication failure, check the password used when creating the volume. Running npm run db again safely creates missing tables. No manual SQL import is needed.
 
@@ -62,4 +66,4 @@ In another terminal run `/tmp/sweety-check/bin/python tests/browser.py`. This us
 
 ## Notes
 
-Dates use Asia/Kolkata for today and SQL DATE for calendar days. The monthly report means the complete previous calendar month. The demo is intended for local use with fictional data. Compose runs PostgreSQL only. NODE_ENV=production enables Secure cookies and requires HTTPS. Before using real data I would add rate limits, session cleanup, a least-privilege application database role, password recovery and a privacy review. Monthly views plot daily averages by calendar day. Only recorded dates receive markers. The period average weights each reading equally. With more time I would add keyboard-focused component tests.
+Dates use Asia/Kolkata for today and SQL DATE for calendar days. The monthly report means the complete previous calendar month. The demo is intended for local use with fictional data. Compose can serve the built app and PostgreSQL together. NODE_ENV=production enables Secure cookies and requires HTTPS. Before using real data I would add rate limits, session cleanup, a least-privilege application database role, password recovery and a privacy review. Monthly views plot daily averages by calendar day. Only recorded dates receive markers. The period average weights each reading equally. With more time I would add keyboard-focused component tests.
