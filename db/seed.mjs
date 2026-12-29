@@ -1,7 +1,9 @@
 import bcrypt from "bcrypt";
 import pg from "pg";
 import { connection } from "./connection.mjs";
-const db = new pg.Client(connection("sweety"));
+const db = new pg.Client(
+  connection(process.env.NODE_ENV === "test" ? "sweety_test" : "sweety"),
+);
 await db.connect();
 try {
   await db.query("BEGIN");
