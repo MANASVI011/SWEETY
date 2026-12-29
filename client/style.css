@@ -392,3 +392,18 @@ figure {
     font-size: 23px;
   }
 }
+.history {
+  margin: 26px 0 36px;
+}
+.history .list {
+  margin-bottom: 16px;
+}
+@media (max-width: 620px) {
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  nav button {
+    min-height: 40px;
+  }
+}

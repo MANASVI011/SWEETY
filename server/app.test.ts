@@ -89,6 +89,23 @@ test("Sweety integration", async (t) => {
     assert.match((await add(0, 90).expect(409)).body.error, /4 readings/);
     await a.patch(key).send({ date, slot: 1, value: 80 }).expect(409);
   });
+  await t.test("history pagination and ownership", async () => {
+    const first = (await a.get(path + "?page=1&limit=4").expect(200)).body;
+    assert.equal(first.total, 6);
+    assert.deepEqual(
+      first.items.map((i: any) => i.slot),
+      [0, 1, 2, 3],
+    );
+    const second = (await a.get(path + "?page=2&limit=4").expect(200)).body;
+    assert.deepEqual(
+      second.items.map((i: any) => i.value),
+      [600, 40],
+    );
+    assert.deepEqual((await b.get(path + "?page=1&limit=20")).body.items, []);
+    assert.equal((await a.get(path + "?page=4&limit=5")).body.total, 6);
+    for (const q of ["limit=101", "page=0", "page=1.5", "limit=-1"])
+      await a.get(path + "?" + q).expect(400);
+  });
   await t.test("reports and calendar boundaries", async () => {
     const r = (await a.get(daily)).body;
     assert.deepEqual([r.count, r.min, r.max, r.avg], [4, 80, 130, 107.5]);

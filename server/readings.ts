@@ -76,6 +76,37 @@ export function readings(db: Pool) {
       return res.status(404).json({ error: "Reading not found." });
     res.json({});
   });
+  router.get("/readings", async (req, res, next) => {
+    if (
+      req.query.date !== undefined &&
+      req.query.page === undefined &&
+      req.query.limit === undefined
+    )
+      return next();
+    const pageNumber = z
+      .string()
+      .regex(/^[1-9]\d*$/)
+      .transform(Number)
+      .pipe(z.number().int().max(2147483647));
+    const page = pageNumber.parse(req.query.page ?? "1");
+    const limit = pageNumber
+      .refine((n) => n <= 100, "Limit must be at most 100.")
+      .parse(req.query.limit ?? "20");
+    const selected =
+      req.query.date === undefined ? null : date.parse(req.query.date);
+    const { rows } = await db.query(
+      `
+ WITH owned AS (
+ SELECT ${fields} FROM readings WHERE user_id=$1 AND ($2::date IS NULL OR reading_date=$2)
+ ), entries AS (
+ SELECT * FROM owned ORDER BY date DESC,slot LIMIT $3 OFFSET $4
+ )
+ SELECT (SELECT count(*)::int FROM owned) AS total,
+ coalesce(json_agg(entries ORDER BY date DESC,slot),'[]') AS items FROM entries`,
+      [res.locals.user.id, selected, limit, (page - 1) * limit],
+    );
+    res.json({ page, limit, ...rows[0] });
+  });
   router.get(["/reports", "/readings"], async (req, res) => {
     const selected = date.parse(req.query.date);
     const type =

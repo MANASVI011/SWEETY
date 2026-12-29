@@ -1,3 +1,5 @@
+import { api } from "./api";
+import { History } from "./History";
 import { DeleteDialog } from "./DeleteDialog";
 import { ReadingForm, type Entry } from "./ReadingForm";
 import { slots, today } from "../shared/readings";
@@ -34,22 +36,6 @@ type Report = {
   avg: number;
   items: Entry[];
 };
-async function api(path: string, method = "GET", data = {}) {
-  const response = await fetch("/api/" + path, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: method === "GET" ? undefined : JSON.stringify(data),
-  }).catch(() => {
-    throw Error("Connection failed. Please try again.");
-  });
-  if (response.status === 401 && !path.startsWith("auth/"))
-    window.dispatchEvent(new Event("session-expired"));
-  const body = await response.json().catch(() => {
-    throw Error("Server unavailable. Please try again.");
-  });
-  if (!response.ok) throw Error(body.error || "Please try again.");
-  return body;
-}
 const brand = (
   <strong className="brand">
     <Droplet fill="currentColor" />
@@ -174,6 +160,7 @@ function App() {
 }
 
 function Dashboard({ name, exit }: { name: string; exit: () => void }) {
+  const [history, browse] = useState(false);
   const [day, date] = useState(today);
   const [type, tab] = useState("daily");
   const [report, show] = useState<Report>();
@@ -262,13 +249,15 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
             <p>Hello, {name}</p>
             <h1>Glucose journal</h1>
           </div>
-          <input
-            aria-label="Selected date"
-            type="date"
-            value={day}
-            max={today()}
-            onChange={(e) => date(e.target.value)}
-          />
+          {!history && (
+            <input
+              aria-label="Selected date"
+              type="date"
+              value={day}
+              max={today()}
+              onChange={(e) => date(e.target.value)}
+            />
+          )}
         </section>
         <nav>
           {["Daily", "Month to date", "Previous month"].map((title, n) => {
@@ -276,140 +265,158 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
             return (
               <button
                 key={key}
-                aria-pressed={type === key}
-                onClick={() => tab(key)}
+                aria-pressed={!history && type === key}
+                onClick={() => {
+                  browse(false);
+                  tab(key);
+                }}
               >
                 {title}
               </button>
             );
           })}
+          <button aria-pressed={history} onClick={() => browse(true)}>
+            History
+          </button>
         </nav>
-        {!draft && !remove && error && (
-          <div role="alert">
-            {error} <button onClick={refresh}>Retry</button>
-          </div>
-        )}
-        {!day ? (
-          <p>Choose a date.</p>
-        ) : !report ? (
-          !error && (
-            <p className="loading" role="status">
-              Loading readings…
-            </p>
-          )
+        {history ? (
+          <History
+            select={(d) => {
+              date(d);
+              tab("daily");
+              browse(false);
+            }}
+          />
         ) : (
           <>
-            <article>
-              <section>
-                <b>
-                  <Activity /> {display(report.start)}
-                  {!daily && " – " + display(report.end)}
-                </b>
-                <small>mg/dl</small>
-              </section>
-              {report.count ? (
-                <div className="stats">
-                  {["Average", "Lowest", "Highest", "Readings"].map(
-                    (label, i) => (
-                      <div key={label}>
-                        {label}
-                        <strong>
-                          {
-                            [
-                              report.avg.toFixed(1),
-                              report.min,
-                              report.max,
-                              report.count,
-                            ][i]
-                          }
-                        </strong>
-                      </div>
-                    ),
-                  )}
-                </div>
-              ) : (
-                <p>No readings for this {daily ? "day" : "period"} yet.</p>
-              )}
-            </article>
-            {!daily && report.count > 0 && (
-              <Trend items={report.items} end={report.end} />
+            {!draft && !remove && error && (
+              <div role="alert">
+                {error} <button onClick={refresh}>Retry</button>
+              </div>
             )}
-            <section>
-              <h2>{daily ? "Daily readings" : "Reading history"}</h2>
-              <button
-                disabled={busy}
-                onClick={() => {
-                  warn("");
-                  edit({
-                    slot: rows.find((r) => !r.id)?.slot ?? 0,
-                    value: "",
-                    date: day,
-                  });
-                }}
-              >
-                <Plus />
-                Add reading
-              </button>
-            </section>
-            <div className="list">
-              {rows.map((r) => {
-                const Icon = icons[r.slot],
-                  label = slots[r.slot];
-                return (
-                  <section key={r.id || "s" + r.slot}>
-                    <span className={"icon i" + r.slot}>
-                      <Icon />
-                    </span>
-                    <div className="title">
-                      {label}
-                      {!daily && <small>{display(r.date)}</small>}
-                    </div>
-                    {r.id ? (
-                      <>
-                        <b>
-                          {r.value} <small>mg/dl</small>
-                        </b>
-                        <button
-                          className="plain"
-                          disabled={busy}
-                          aria-label={"Edit " + label}
-                          onClick={() => {
-                            warn("");
-                            edit(r);
-                          }}
-                        >
-                          <Pencil />
-                        </button>
-                        <button
-                          className="plain"
-                          disabled={busy}
-                          aria-label={"Delete " + label}
-                          onClick={() => {
-                            warn("");
-                            ask(r);
-                          }}
-                        >
-                          <Trash2 />
-                        </button>
-                      </>
-                    ) : (
-                      <button
-                        className="plain"
-                        onClick={() => {
-                          warn("");
-                          edit(r);
-                        }}
-                      >
-                        <Plus />
-                        Add
-                      </button>
-                    )}
+            {!day ? (
+              <p>Choose a date.</p>
+            ) : !report ? (
+              !error && (
+                <p className="loading" role="status">
+                  Loading readings…
+                </p>
+              )
+            ) : (
+              <>
+                <article>
+                  <section>
+                    <b>
+                      <Activity /> {display(report.start)}
+                      {!daily && " – " + display(report.end)}
+                    </b>
+                    <small>mg/dl</small>
                   </section>
-                );
-              })}
-            </div>
+                  {report.count ? (
+                    <div className="stats">
+                      {["Average", "Lowest", "Highest", "Readings"].map(
+                        (label, i) => (
+                          <div key={label}>
+                            {label}
+                            <strong>
+                              {
+                                [
+                                  report.avg.toFixed(1),
+                                  report.min,
+                                  report.max,
+                                  report.count,
+                                ][i]
+                              }
+                            </strong>
+                          </div>
+                        ),
+                      )}
+                    </div>
+                  ) : (
+                    <p>No readings for this {daily ? "day" : "period"} yet.</p>
+                  )}
+                </article>
+                {!daily && report.count > 0 && (
+                  <Trend items={report.items} end={report.end} />
+                )}
+                <section>
+                  <h2>{daily ? "Daily readings" : "Reading history"}</h2>
+                  <button
+                    disabled={busy}
+                    onClick={() => {
+                      warn("");
+                      edit({
+                        slot: rows.find((r) => !r.id)?.slot ?? 0,
+                        value: "",
+                        date: day,
+                      });
+                    }}
+                  >
+                    <Plus />
+                    Add reading
+                  </button>
+                </section>
+                <div className="list">
+                  {rows.map((r) => {
+                    const Icon = icons[r.slot],
+                      label = slots[r.slot];
+                    return (
+                      <section key={r.id || "s" + r.slot}>
+                        <span className={"icon i" + r.slot}>
+                          <Icon />
+                        </span>
+                        <div className="title">
+                          {label}
+                          {!daily && <small>{display(r.date)}</small>}
+                        </div>
+                        {r.id ? (
+                          <>
+                            <b>
+                              {r.value} <small>mg/dl</small>
+                            </b>
+                            <button
+                              className="plain"
+                              disabled={busy}
+                              aria-label={"Edit " + label}
+                              onClick={() => {
+                                warn("");
+                                edit(r);
+                              }}
+                            >
+                              <Pencil />
+                            </button>
+                            <button
+                              className="plain"
+                              disabled={busy}
+                              aria-label={"Delete " + label}
+                              onClick={() => {
+                                warn("");
+                                ask(r);
+                              }}
+                            >
+                              <Trash2 />
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            className="plain"
+                            onClick={() => {
+                              warn("");
+                              edit(r);
+                            }}
+                          >
+                            <Plus />
+                            Add
+                          </button>
+                        )}
+                      </section>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </>
-        )}
+        )}{" "}
       </main>
       {remove && (
         <DeleteDialog
