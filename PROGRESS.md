@@ -88,3 +88,5 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 - [x] A fresh installation now seeds only Sweety Demo. The previous two fixtures are retired. Repeated setup preserved one account and 68 readings on an isolated PostgreSQL database.
 - [x] Build and all 21 automated checks passed. The browser test signed in with the new reviewer password, checked all three reports, 16 December chart points and all 14 History pages including three rows on the last page. It also checked a separate account on mobile.
 - [ ] Verify the same checks against a live Vercel deployment with its own Neon project.
+
+- [x] Updated 14 screenshots and sampled the new 134-second captioned walkthrough using the same December reviewer login.
