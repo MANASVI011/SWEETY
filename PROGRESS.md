@@ -1,6 +1,18 @@
 # Sweety delivery checklist
 
-Each phase is checked after its tests pass. Results below describe the version at each checkpoint.
+## Submission checks
+
+- [x] Register with name, email and password. Log in, log out and verify that bcrypt hashes and user-specific queries protect each journal.
+- [x] Add, view, edit and delete readings for the four fasting and post-meal slots.
+- [x] Show errors for a missing value, a value outside the whole-number range 40–600, a duplicate slot, a fifth entry or a future date.
+- [x] Show each day's slots and calculate count, low, high and one-decimal average for Daily, Month to date and Previous month. Handle empty ranges.
+- [x] Check the labeled chart and its interactive points on the deployed app. Verify all eight December pages and nine History pages with 68 fictional readings. Changing pages keeps the report totals and chart intact.
+- [x] Check desktop and [mobile layout](screenshots/15-mobile-month.png), run the production build, API tests, React form tests and browser walkthrough.
+- [x] Include [installation, database, client, server, tests and Notes](README.md), [environment template](.env.example), [seed](db/seed.mjs), [screenshots](screenshots/) and [captioned walkthrough](demo/Sweety-demo.mp4).
+
+## Implementation phases
+
+Results below describe the version at each checkpoint. Older tests used five rows per page and reported 14 pages. The current lists show up to eight rows per page.
 
 - [x] Phase 1 — Reading validation, duplicate messages, expired sessions, network recovery, authentication review and 2026 demo dates
 - [x] Phase 2 — Responsive journal, keyboard controls, password visibility, save feedback, deletion confirmation and chart labels

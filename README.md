@@ -1,12 +1,24 @@
 # Sweety
 
-A personal glucose journal built with React, TypeScript, Vite, Express and PostgreSQL 16.
+A personal glucose journal built with React, TypeScript, Vite, Node.js, Express and PostgreSQL. Record a fasting reading and one reading after each meal. Review a single day, the month so far or the entire previous month.
 
 [Open the live demo](https://sweety-zeta.vercel.app) · [Reviewer login](#reviewer-logins) · [Phase results and manual checklist](PROGRESS.md) · [Screenshots](screenshots/) · [Download the captioned demo (2 min 14 s)](demo/Sweety-demo.mp4)
 
 ![Daily report](screenshots/02-daily.png)
 
-[Hosted demo setup with Vercel and Neon](DEPLOY.md)
+[Hosted demo setup](DEPLOY.md) · [Environment template](.env.example) · [Database schema](db/schema.sql) · [Demo seed](db/seed.mjs)
+
+## Install
+
+For a fresh checkout, install Git, Node.js 24 with npm and Docker Desktop or Docker Engine with Compose v2. Docker is only needed for the isolated database and the full Compose setup.
+
+```sh
+git clone https://github.com/MANASVI011/SWEETY.git
+cd SWEETY
+npm ci
+```
+
+For an instant review, [open the deployment](https://sweety-zeta.vercel.app) and select **Try the demo**. For local work choose one of the following options.
 
 ## Run the local UI with live data
 
@@ -14,32 +26,46 @@ With Node 24 in the repository folder, run `npm ci` and `npm run shared`. Open [
 
 **Changes are live.** Use fictional data only. Localhost and the website have independent sign-in sessions. Accounts that exist only in your old Docker volume stay there. To use this mode with `npm run client`, set `SWEETY_USE_LIVE_API=true` in the root `.env` and restart Vite. Leave this off for working on the local backend. Never put database URLs in client code.
 
-## Docker quick start
-
-Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo account and serves the built frontend and API. Run `docker compose stop` before switching to local development.
-
 ## Run locally with an isolated database
 
-1. Install Node.js 24 with npm, Git and Docker Desktop or Docker Engine with Compose v2. Start Docker. Open a terminal in the directory containing package.json.
-2. Run `node -v`, `npm -v`, `docker info` and `docker compose version` to confirm your tools are ready.
-3. Copy .env.example to .env with `cp .env.example .env` or PowerShell `Copy-Item .env.example .env`. Replace the password placeholder with a unique local alphanumeric password. Keep the same password while reusing this volume. Never commit .env.
-4. Run the following in order.
+### 1. Configure the environment
+
+Start Docker. In the project root, copy the [environment template](.env.example) once. Keep any existing local file and its original password.
 
 ```sh
-npm ci
+cp .env.example .env
+```
+
+On Windows PowerShell, use `Copy-Item .env.example .env`. Replace the POSTGRES_PASSWORD placeholder with a unique local password. Keep SWEETY_USE_LIVE_API false and leave both managed database URLs unset. Never commit credentials.
+
+### 2. Set up PostgreSQL and seed the reviewer
+
+```sh
 docker compose up -d --wait db
 npm run db
 npm run seed
-npm test
-npm run build
-npm run server
 ```
 
-5. Leave the server running. Open a second terminal in the same folder and run `npm run client`. Open the local URL Vite prints, usually http://localhost:5173. The Vite proxy sends /api to port 3000. Visit /api/health through Vite to check connectivity.
-6. Sign in with the fictional account below. The local seed leaves any existing account untouched. Use a new account for your own tests.
-7. Stop each terminal with Ctrl+C. Run `docker compose stop` to retain data. Next time run `docker compose up -d --wait db` and start the two servers again.
+The database service starts PostgreSQL 16. [Setup](db/setup.mjs) applies the schema to the development database and the separate test database. [The seed script](db/seed.mjs) uses [fictional fixtures](db/fixtures.mjs) and leaves an existing reviewer account untouched.
 
-If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting the API. If Docker reports an authentication failure, check the password used when creating the volume. Running npm run db again safely creates missing tables. No manual SQL import is needed.
+### 3. Start the API and client
+
+From the project root run `npm run server` in terminal one. Check [API health](http://127.0.0.1:3000/api/health). In terminal two run `npm run client`. Open the address printed by Vite, usually [localhost:5173](http://localhost:5173). Vite forwards API calls to port 3000.
+
+### 4. Test and build
+
+Run these in a third terminal with the database running. See [Verification](#verification) for the optional browser walkthrough.
+
+```sh
+npm test
+npm run build
+```
+
+Stop the servers with Ctrl+C. Use `docker compose stop` to retain the volume. If port 5434 is unavailable, change DB_PORT in .env before starting the database. When restarting, keep the same password and volume.
+
+## Docker quick start
+
+To run the built app and PostgreSQL together, complete the environment setup above, stop any local server on port 3000, then run `docker compose up --build -d --wait`. Open [localhost:3000](http://localhost:3000). The app container initializes PostgreSQL and seeds the reviewer on startup. Use `docker compose stop` before switching to the separate servers.
 
 ## Reviewer logins
 
@@ -49,7 +75,7 @@ Select **Try the demo** to open the seeded journal or enter the details below. A
 | --- | --- | --- | --- |
 | Sweety Demo | `user@example.test` | `12345678` | 30 December 2026 |
 
-[December screenshot](screenshots/14-december.png) · Four readings per day from 15–30 December plus four November readings give 68 readings. History displays 14 pages of five or fewer entries. Only dates up to today in India are seeded.
+[December screenshot](screenshots/14-december.png) · Four readings per day from 15–30 December plus four November readings give 68 readings. All readings shows nine pages of up to eight entries. The 64 December readings fill eight pages under the month-to-date chart. Only dates up to today in India are seeded.
 
 ### Existing local demo accounts
 
@@ -77,6 +103,8 @@ Run `npm run seed` or restart the rebuilt Compose app to create the reviewer if 
 | TEST_PORT | Browser test server port, default 3031 |
 | SWEETY_USE_LIVE_API | Optional. Set true to use the hosted API on localhost:5174. Defaults to false |
 | DATABASE_URL, DATABASE_URL_UNPOOLED | Production database URLs supplied by the Neon integration. Never needed for shared mode |
+| PORT | Optional server port override. Local Vite expects 3000. |
+| PRIVATE_DATABASE_URL | Optional direct URL in .env.private for a separate private transfer only. See DEPLOY.md. |
 | SWEETY_URL | Optional browser script URL. Export it in the shell if TEST_PORT changes |
 
 ## How it works
@@ -84,8 +112,8 @@ Run `npm run seed` or restart the rebuilt Compose app to create the reviewer if 
 - db/setup.mjs creates sweety_test and applies db/schema.sql to sweety and sweety_test. PostgreSQL constrains glucose and permits slots 0–3 in display order. Uniqueness across owner, date and slot prevents duplicates under concurrent requests and limits each day to four readings.
 - server/app.ts handles POST /api/auth/register, /login and /logout under /api/auth, plus GET /api/auth/me. Registration signs in immediately. Emails are trimmed and lowercased. Passwords require eight characters and at most 72 UTF-8 bytes for bcrypt. Registration uses bcrypt with a random salt and cost 12. Login uses bcrypt.compare against the stored hash. There is no character-class requirement. A random HttpOnly SameSite=Strict cookie identifies a revocable seven-day session by its digest. Mutations require JSON, including an empty JSON object for logout and deletion.
 - server/readings.ts takes ownership from the session. GET /api/readings?date=2026-10-15 lists a day. POST /api/readings and PATCH /api/readings/:id accept the full object `{"date":"2026-10-15","slot":0,"value":80}`. DELETE /api/readings/:id removes one owned record. Missing and inaccessible IDs both return 404.
-- `GET /api/readings?page=1&limit=20` returns page, limit, total and items in descending date order and then slot order. Page starts at 1. Limit defaults to 20 and accepts 1–100. The History tab requests five at a time and View day opens the associated daily report. A date query alone preserves the original array response.
-- GET /api/reports?type=monthly&date=2026-10-15 accepts daily, mtd or monthly. Inclusive date bounds select at most 124 rows, so the server can calculate all statistics from the same result. Empty ranges return null statistics. The UI formats averages to one decimal.
+- `GET /api/readings?page=1&limit=20` returns page, limit, total and items in descending date order and then slot order. Page starts at 1. Limit defaults to 20 and accepts 1–100. The History tab requests eight at a time. View day opens the associated daily report. A date query alone preserves the original array response.
+- GET /api/reports?type=monthly&date=2026-10-15 accepts daily, mtd or monthly. Inclusive date bounds select at most 124 rows, so the server can calculate all statistics from the same result. Empty ranges return null statistics. The UI formats averages to one decimal. Each monthly report displays eight rows at a time from the complete result. Moving between pages changes only the list. Counts, statistics and the chart continue to cover the entire period.
 - client/main.tsx handles sign-in, dashboard, tabs and the reading dialog. Saving opens the affected day. Database conflicts return 409 and leave the form open.
 
 ## Verification
@@ -109,7 +137,9 @@ Use 30 December 2026. Daily should show 114.0 mg/dl for four readings. Month to 
 
 ## Notes
 
-Dates use Asia/Kolkata for today and SQL DATE for calendar days. The monthly report means the complete previous calendar month. The public demo runs on Vercel and Neon PostgreSQL in Singapore. Use fictional data only. Local installations have their own PostgreSQL database. Compose can serve the built app and PostgreSQL together. NODE_ENV=production enables Secure cookies and requires HTTPS. Before using real data I would add rate limits, session cleanup, a least-privilege application database role, password recovery and a privacy review. Monthly views plot daily averages by calendar day. Only recorded dates receive markers. The period average weights each reading equally. With more time I would add keyboard-focused component tests.
+**Assumptions.** Dates use the Asia/Kolkata calendar. Monthly means the complete previous calendar month. The chart’s horizontal axis shows the day of the month and its vertical axis shows glucose in mg/dl. Teal markers represent recorded daily means. Missing days never count as zero. The summary averages all individual readings, including days with fewer than four values.
+
+**Limitations and improvements.** The public Vercel and Neon demo uses fictional data and a shared reviewer account. Before accepting personal health data, I would add rate limiting, password recovery, expired-session cleanup, a separate least-privilege database role and a formal privacy review. I would also expand keyboard and screen-reader testing.
 
 ## Development
 
