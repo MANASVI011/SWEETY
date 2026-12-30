@@ -663,12 +663,30 @@ figure text {
   font-size: 15px;
 }
 figure text {
-  font-size: 11px;
+  font-size: 12px;
 }
-figure circle:hover {
-  fill: #69281b;
-  stroke-width: 1;
+figure text.axis-title {
+  fill: var(--text);
+  font-weight: 650;
 }
+figure circle {
+  cursor: pointer;
+}
+figure circle:hover,
+figure circle:focus-visible {
+  fill: #054745;
+  stroke-width: 2;
+}
+figure circle:focus-visible {
+  outline: 2px solid #086c68;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+figure figcaption small {
+  color: #27645e;
+  font-variant-numeric: tabular-nums;
+}
+
 .pager {
   border-top: 1px solid var(--line);
   padding: 18px 0;
@@ -1041,7 +1059,7 @@ dialog form .plain {
     font-size: 16px;
   }
   figure text {
-    font-size: 18px;
+    font-size: 16px;
   }
   .panel-head,
   .history .panel-head,

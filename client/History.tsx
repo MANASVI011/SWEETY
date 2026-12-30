@@ -1,11 +1,7 @@
+import { Pager, PageRange, pageSize } from "./Pager";
 import { icons, display } from "./journal";
 import { useEffect, useState } from "react";
-import {
-  History as Clock,
-  ArrowUpRight,
-  ChevronRight,
-  ChevronLeft,
-} from "lucide-react";
+import { History as Clock, ArrowUpRight } from "lucide-react";
 import { api } from "./api";
 import { slots } from "../shared/readings";
 import type { Entry } from "./ReadingForm";
@@ -16,14 +12,17 @@ export function History({ select }: { select: (day: string) => void }) {
   const [result, setResult] = useState<Result>();
   const [error, warn] = useState("");
   const [retry, refresh] = useState(0);
-  const size = 5;
+
   useEffect(() => {
     let current = true;
     warn("");
     setResult(undefined);
-    api("readings?page=" + page + "&limit=" + size)
+    api("readings?page=" + page + "&limit=" + pageSize)
       .then((data) => {
-        if (current) setResult(data);
+        if (!current) return;
+        const last = Math.max(1, Math.ceil(data.total / pageSize));
+        if (page > last) go(last);
+        else setResult(data);
       })
       .catch((e) => {
         if (current) warn(e.message);
@@ -47,7 +46,7 @@ export function History({ select }: { select: (day: string) => void }) {
     );
   if (!result.total)
     return <p className="loading">No readings yet. Choose Daily to add one.</p>;
-  const pages = Math.ceil(result.total / size);
+
   return (
     <div className="history panel">
       <section className="panel-head">
@@ -55,7 +54,7 @@ export function History({ select }: { select: (day: string) => void }) {
           <Clock />
           All readings
         </h2>
-        <small>{result.total} readings · newest first</small>
+        <PageRange page={result.page} total={result.total} />
       </section>
       <div className="list">
         {result.items.map((item) => {
@@ -80,27 +79,7 @@ export function History({ select }: { select: (day: string) => void }) {
           );
         })}
       </div>
-      <section className="pager">
-        <button
-          className="secondary"
-          disabled={page <= 1}
-          onClick={() => go(page - 1)}
-        >
-          <ChevronLeft />
-          Previous
-        </button>
-        <small aria-live="polite">
-          Page {result.page} of {pages}
-        </small>
-        <button
-          className="secondary"
-          disabled={page >= pages}
-          onClick={() => go(page + 1)}
-        >
-          Next
-          <ChevronRight />
-        </button>
-      </section>
+      <Pager page={result.page} total={result.total} go={go} />
     </div>
   );
 }

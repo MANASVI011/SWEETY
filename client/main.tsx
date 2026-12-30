@@ -1,3 +1,4 @@
+import { Pager, PageRange, pageSize } from "./Pager";
 import { api } from "./api";
 import { History } from "./History";
 import { DeleteDialog } from "./DeleteDialog";
@@ -302,6 +303,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
     name === "Sweety Demo" && today() >= "2026-12-30" ? "2026-12-30" : today(),
   );
   const [type, tab] = useState("daily");
+  const [reportPage, setReportPage] = useState(1);
   const [report, show] = useState<Report>();
   const [revision, reload] = useState(0);
   const [error, warn] = useState("");
@@ -346,6 +348,11 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
       wait(false);
     }
   }
+  useEffect(() => setReportPage(1), [type, day, history]);
+  const page = Math.min(
+    reportPage,
+    Math.max(1, Math.ceil((report?.count ?? 0) / pageSize)),
+  );
   const daily = type === "daily";
   const rows = daily
     ? slots.map(
@@ -357,7 +364,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
             id: undefined,
           },
       )
-    : report?.items || [];
+    : report?.items.slice((page - 1) * pageSize, page * pageSize) || [];
   const refresh = () => reload((n) => n + 1);
   return (
     <>
@@ -535,6 +542,9 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                           <Droplet />
                           {daily ? "Daily readings" : "Reading history"}
                         </h2>
+                        {!daily && (
+                          <PageRange page={page} total={report.count} />
+                        )}
                         {daily && (
                           <div
                             className="progress"
@@ -606,6 +616,13 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                           );
                         })}
                       </div>
+                      {!daily && (
+                        <Pager
+                          page={page}
+                          total={report.count}
+                          go={setReportPage}
+                        />
+                      )}
                     </div>
                   )}
                   {daily && <DailyChart items={report.items} />}

@@ -42,26 +42,52 @@ with sync_playwright() as tool:
  see('1 Dec 2026 – 30 Dec 2026')
  assert p.locator('.stats strong').all_text_contents()==['115.3','84','148','64']
  assert p.locator('figure circle').count()==16
+ assert p.locator('figure .axis-title').all_text_contents()==['Glucose (mg/dl)','Day of month']
+ points=p.locator('figure circle')
+ assert points.first.get_attribute('fill')!=p.locator('figure polyline').get_attribute('stroke')
+ points.first.click()
+ p.mouse.move(5,5)
+ see('15 Dec 2026 · 111.8 mg/dl')
+ see('Page 1 of 8')
+ assert p.get_by_role('button',name='Previous',exact=True).is_disabled()
  shot('04-month-to-date')
+ for n in range(1,9):
+  if n>1: click('Next')
+  see(f'Page {n} of 8')
+  assert p.locator('.monthly .list section').count()==8
+  assert p.locator('.monthly .title small').first.inner_text()==f'{15+2*(n-1)} Dec 2026'
+  assert p.locator('.monthly .title small').last.inner_text()==f'{16+2*(n-1)} Dec 2026'
+  assert p.locator('.stats strong').all_text_contents()==['115.3','84','148','64']
+  assert points.count()==16
+ assert p.get_by_role('button',name='Next',exact=True).is_disabled()
+ click('Previous')
+ see('Page 7 of 8')
  click('Previous month')
  see('1 Nov 2026 – 30 Nov 2026')
  assert p.locator('figure circle').count()==2
  assert '100.0 mg/dl' in p.locator('figure svg[role=img]').get_attribute('aria-label')
  assert '124.0 mg/dl' in p.locator('figure svg[role=img]').get_attribute('aria-label')
  assert p.locator('.stats strong').all_text_contents()==['112.0','86','126','4']
+ assert p.locator('.monthly .list section').count()==4
+ assert p.locator('.pager').count()==0
  shot('05-previous')
+ click('Month to date')
+ see('Page 1 of 8')
  click('History')
- see('Page 1 of 14')
+ see('Page 1 of 9')
+ assert p.locator('.history .list section').count()==8
+ assert p.locator('.history .title small').first.inner_text()=='30 Dec 2026'
+ assert p.locator('.history .title small').last.inner_text()=='29 Dec 2026'
  click('Next')
- see('Page 2 of 14')
+ see('Page 2 of 9')
  shot('13-history')
- for n in range(3,15):
+ for n in range(3,10):
   click('Next')
-  see(f'Page {n} of 14')
+  see(f'Page {n} of 9')
  assert p.get_by_role('button', name='Next', exact=True).is_disabled()
- assert p.get_by_role('button', name='View day', exact=True).count()==3
+ assert p.get_by_role('button', name='View day', exact=True).count()==4
  click('Previous')
- see('Page 13 of 14')
+ see('Page 8 of 9')
  click('Daily')
  see('114.0')
  p.set_viewport_size({'width':375,'height':850})
