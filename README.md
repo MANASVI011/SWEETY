@@ -6,6 +6,8 @@ A personal glucose journal built with React, TypeScript, Vite, Express and Postg
 
 ![Daily report](screenshots/02-daily.png)
 
+[Hosted demo setup with Vercel and Neon](DEPLOY.md)
+
 ## Docker quick start
 
 Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo accounts and serves the built frontend and API. Run `docker compose stop` before switching to local development.

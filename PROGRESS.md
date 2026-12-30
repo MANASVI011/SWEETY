@@ -70,3 +70,10 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 - [x] Verified that the opt-in local demo command preserves an existing value, inserts the remaining 63 slots and adds zero on a repeat. Tested cancellation and an unknown email.
 - [x] Build, 18 automated checks, full Chromium regression and the December login/report/logout walkthrough passed. Checked the daily, month-to-date and previous-month averages of 114.0, 115.3 and 112.0 mg/dl.
 - [ ] Optional local check on a Mac using fictional data only. A separate local database requires its own seed run.
+
+## Phase 7 · Hosted demo
+
+- [x] Vercel API entry point, static build, managed PostgreSQL settings and dedicated schema setup.
+- [x] Local deployment rehearsal on PostgreSQL with a restricted login, including repeated setup, nonempty database refusal, registration, session cookies, report reads, writes and logout. Build, 21 automated checks and Chromium passed.
+- [ ] Connect a dedicated Neon database and verify the Vercel production deployment.
+- [ ] Confirm external access in a signed-out browser before sharing a live URL.

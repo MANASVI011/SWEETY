@@ -36,6 +36,11 @@ type Report = {
   avg: number;
   items: Entry[];
 };
+const demoNotice = import.meta.env.PROD && (
+  <p className="demo-note">
+    Demo only. Use fictional names, emails and readings.
+  </p>
+);
 const brand = (
   <strong className="brand">
     <Droplet fill="currentColor" />
@@ -108,6 +113,7 @@ function App() {
             ? "Start your personal glucose log."
             : "Sign in to your glucose journal."}
         </p>
+        {demoNotice}
         {signup && (
           <label>
             Name
@@ -244,6 +250,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
         <div role="status" className="notice">
           {notice}
         </div>
+        {demoNotice}
         <section className="intro">
           <div>
             <p>Hello, {name}</p>

@@ -1,4 +1,4 @@
-import { readings } from "./readings";
+import { readings } from "./readings.js";
 import bcrypt from "bcrypt";
 import cookieParser from "cookie-parser";
 import { z } from "zod";
@@ -12,7 +12,7 @@ export function createApp(db: Pool) {
   app.use(express.json());
   app.get("/api/health", async (_req, res) => {
     try {
-      await db.query("SELECT 1");
+      await db.query("SELECT id FROM users LIMIT 0");
       res.json({ status: "ready" });
     } catch {
       res.status(503).json({ status: "unavailable" });
@@ -78,7 +78,8 @@ export function createApp(db: Pool) {
       res
         .cookie("sid", token, {
           httpOnly: true,
-          secure: process.env.NODE_ENV === "production",
+          secure:
+            process.env.NODE_ENV === "production" || process.env.VERCEL === "1",
           sameSite: "strict",
           maxAge: 604800000,
         })

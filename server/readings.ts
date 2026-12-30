@@ -4,7 +4,7 @@ import {
   validValue,
   rangeError,
   missingError,
-} from "../shared/readings";
+} from "../shared/readings.js";
 import { Router } from "express";
 import { z } from "zod";
 import type { Pool } from "pg";

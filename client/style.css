@@ -407,3 +407,11 @@ figure {
     min-height: 40px;
   }
 }
+.demo-note {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-left: 3px solid #08776a;
+  background: #e8f4f1;
+  color: #174e48;
+  font-size: 14px;
+}

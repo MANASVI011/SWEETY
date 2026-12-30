@@ -1,3 +1,5 @@
+if (process.env.DATABASE_URL)
+  throw new Error("Local command only. Use a local .env without DATABASE_URL.");
 import pg from "pg";
 import { readFile } from "node:fs/promises";
 import { connection } from "./connection.mjs";

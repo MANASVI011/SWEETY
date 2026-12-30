@@ -10,7 +10,8 @@
     "test": "tsx --env-file=.env --test server/*.test.ts tests/*.test.tsx",
     "seed": "node --env-file=.env db/seed.mjs",
     "browser": "tsx --env-file=.env server/browser.ts",
-    "seed:december": "node --env-file-if-exists=.env db/fill-demo.mjs"
+    "seed:december": "node --env-file-if-exists=.env db/fill-demo.mjs",
+    "db:deploy": "node db/deploy.mjs"
   },
   "keywords": [],
   "author": "",
