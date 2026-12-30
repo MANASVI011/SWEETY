@@ -1,4 +1,4 @@
-import { globalAgent } from "node:https";
+import { Agent } from "node:https";
 import { defineConfig, loadEnv, type ProxyOptions } from "vite";
 
 // Share the deployed API without putting a Neon credential on the developer's Mac.
@@ -6,7 +6,7 @@ const liveApi: ProxyOptions = {
   target: "https://sweety-zeta.vercel.app",
   changeOrigin: true,
   secure: true,
-  agent: globalAgent,
+  agent: new Agent({ proxyEnv: process.env }),
   // Localhost ports share cookies. Forward only this mode's session.
   bypass(request) {
     const token = request.headers.cookie?.match(

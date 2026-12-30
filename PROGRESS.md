@@ -104,3 +104,9 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 
 - [x] New responsive sign-in, demo shortcut, day controls, daily chart, interactive monthly points, history and reading forms. Shared localhost displays a warning about editing the live demo.
 - [x] Production build, 21 automated tests and Chromium walkthrough passed. Checked daily chart values and date navigation. Used the demo shortcut in a separate desktop and mobile layout check across widths of 320, 375, 768, 915, 1366 and 1440 pixels.
+
+## Live interface and shared data · Passed
+
+- [x] Verified the public sign-in, date arrows, three reports, all 14 pages, mobile layout, registration, blank and out-of-range errors, duplicate slots, the daily limit and future dates. Verified editing, deletion, empty days, retry after a network interruption, and session expiry.
+- [x] Verified login for a temporary fictional user across the live UI and the shared local UI. Changed a reading locally, reloaded on the website and verified the updated value. A different account received 404 on attempts to edit and delete it. Removed the QA account and confirmed 68 reviewer readings.
+- [x] Checked the demo shortcut and a monthly chart point by keyboard on both the public URL and localhost. Replaced all 14 screenshots and sampled the refreshed 134-second captioned recording.
