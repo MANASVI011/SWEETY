@@ -170,3 +170,37 @@ test("Sweety integration", async (t) => {
     assert.equal((await a.get(daily)).body.avg, 116.7);
   });
 });
+
+test("December demo preserves an existing reading and account across repeat runs", async (t) => {
+  const { fillDecember } = await import("../db/december.mjs");
+  const db = new pg.Pool(connection("sweety_test"));
+  const email = crypto.randomUUID() + "@example.test";
+  const a = request.agent(createApp(db));
+  t.after(async () => {
+    await db.query("DELETE FROM users WHERE email=$1", [email]);
+    await db.end();
+  });
+  await a
+    .post("/api/auth/register")
+    .send({ name: "Fixture", email, password: "LocalDemo42!" })
+    .expect(200);
+  const existing = (
+    await a
+      .post("/api/readings")
+      .send({ date: "2026-12-15", slot: 0, value: 150 })
+      .expect(201)
+  ).body;
+  await assert.rejects(fillDecember(db, "unknown-" + email), /not found/);
+  assert.equal(await fillDecember(db, email.toUpperCase()), 63);
+  assert.equal(await fillDecember(db, email), 0);
+  const report = (
+    await a.get("/api/reports?type=mtd&date=2026-12-30").expect(200)
+  ).body;
+  assert.equal(report.count, 64);
+  assert.deepEqual(report.items[0], existing);
+  assert.equal(new Set(report.items.map((r: any) => r.date)).size, 16);
+  assert.equal(
+    (await a.get("/api/reports?type=monthly&date=2026-12-30")).body.count,
+    0,
+  );
+});

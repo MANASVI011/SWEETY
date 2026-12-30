@@ -8,7 +8,7 @@ A personal glucose journal built with React, TypeScript, Vite, Express and Postg
 
 ## Docker quick start
 
-Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo account and serves the built frontend and API. Run `docker compose stop` before switching to local development.
+Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo accounts and serves the built frontend and API. Run `docker compose stop` before switching to local development.
 
 ## Run locally
 
@@ -28,10 +28,25 @@ npm run server
 ```
 
 5. Leave the server running. Open a second terminal in the same folder and run `npm run client`. Open the local URL Vite prints, usually http://localhost:5173. The Vite proxy sends /api to port 3000. Visit /api/health through Vite to check connectivity.
-6. Sign in with **maya2026@example.test** and **DemoOnly42!** for fictional data. The local seed leaves any existing account untouched. Use a new account for your own tests.
+6. Sign in with one of the fictional accounts below. The local seed leaves any existing account untouched. Use a new account for your own tests.
 7. Stop each terminal with Ctrl+C. Run `docker compose stop` to retain data. Next time run `docker compose up -d --wait db` and start the two servers again.
 
 If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting the API. If Docker reports an authentication failure, check the password used when creating the volume. Running npm run db again safely creates missing tables. No manual SQL import is needed.
+
+## Reviewer logins
+
+These public credentials are for fictional demo data on your local installation. Never store personal readings in either account.
+
+| Name | Email | Password | Select this date |
+| --- | --- | --- | --- |
+| Manasvi Demo | `manasvi.demo@example.test` | `SweetyDemo26!` | 30 December 2026 |
+| Maya | `maya2026@example.test` | `DemoOnly42!` | 15 October 2026 |
+
+[December screenshot](screenshots/14-december.png) · Manasvi Demo starts with four readings per day from 15–30 December inclusive and four November readings. On 30 December, Daily averages 114.0 mg/dl, Month to date averages 115.3 across 64 readings, and Previous month averages 112.0. The walkthrough video uses Maya.
+
+### Existing local demo accounts
+
+Run `npm run seed` or restart the rebuilt Compose app to create missing demo accounts. This will not edit existing users. For an existing **fictional** account only, run `npm run seed:december` from the project folder or `docker compose exec app npm run seed:december` with the rebuilt Compose app running. Enter that account’s exact email and confirm when prompted. This adds synthetic data for missing slots on 15–30 December 2026, skipping future dates. Existing values and passwords are preserved. This operation does not create accounts, add November data or upload readings to GitHub. Do not mix sample readings with real health data.
 
 ## Demo in two minutes
 

@@ -63,3 +63,10 @@ Included bonuses are pagination, monthly line charts of daily averages, full Com
 ### Phase 6 · Passed
 
 Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fictional data. Corrected a stale input warning and reran the build and 17 checks. The first browser rerun overlapped the recording and detected its temporary entry. Verified six readings averaging 105.8 after cleanup, then reran the browser suite in isolation successfully. A draft reply is available separately. Manual sign-off and email delivery remain open.
+
+## December demo · Passed
+
+- [x] Added a separate fictional Manasvi Demo login. Confirmed 64 readings from 15–30 December and four in November on PostgreSQL 16.16.
+- [x] Verified that the opt-in local demo command preserves an existing value, inserts the remaining 63 slots and adds zero on a repeat. Tested cancellation and an unknown email.
+- [x] Build, 18 automated checks, full Chromium regression and the December login/report/logout walkthrough passed. Checked the daily, month-to-date and previous-month averages of 114.0, 115.3 and 112.0 mg/dl.
+- [ ] Optional local check on a Mac using fictional data only. A separate local database requires its own seed run.
