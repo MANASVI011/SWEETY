@@ -77,3 +77,8 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 - [x] Local deployment rehearsal on PostgreSQL with a restricted login, including repeated setup, nonempty database refusal, registration, session cookies, report reads, writes and logout. Build, 21 automated checks and Chromium passed.
 - [ ] Connect a dedicated Neon database and verify the Vercel production deployment.
 - [ ] Confirm external access in a signed-out browser before sharing a live URL.
+
+### Optional private migration
+
+- [x] Tested the one-time copy using two local PostgreSQL databases with test data. Verified cancellation, exact preservation of two users and 14 readings, working ID sequences, zero transferred sessions and refusal to overwrite existing tables.
+- [ ] Transfer from the original Mac only if a separate private snapshot is needed. No personal data is required for the public demo.

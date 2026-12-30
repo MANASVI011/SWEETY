@@ -12,3 +12,12 @@ This deployment is a public assessment demo. Use fictional information only. The
 ## Local and private data
 
 The local Docker workflow continues to use POSTGRES_PASSWORD and the local database volume. Leave DATABASE_URL unset for that workflow. The Vercel setup does not copy any Mac data. Never restore a personal backup into the public demo. Account sign-ins use Secure and HttpOnly cookies on Vercel. For real patient data, additional operational and privacy controls would be required.
+
+### Optional one-time copy from your Mac
+
+Skip this for the public reviewer demo. This is a snapshot, with no ongoing synchronization. The copy includes **every** local Sweety account, email, bcrypt hash and reading. It excludes active sessions. Only transfer data you have permission to store on the chosen service. Use a separate, access-controlled database. Never connect the public demo to that database.
+
+1. On the Mac with the original data, open the original checkout. Keep the existing Docker volume and local `.env`. Pull the latest code with `git pull --ff-only` and install dependencies with `npm ci` using Node 24. Check that the original accounts and readings are visible locally. Pause edits during the transfer.
+2. Get the direct PostgreSQL URL for a **new empty private database**. In the checkout, run `touch .env.private && chmod 600 .env.private`. Open that file locally and save a single line with `PRIVATE_DATABASE_URL=` followed by the private URL. Keep `DATABASE_URL` unset. Both local environment files are ignored by Git. Never paste the URL into a message or a shell command.
+3. Run `npm run copy:private`. Check the printed destination host and database against the private project's settings. Type `COPY` only if both match. The source is opened read-only. The transfer refuses existing public tables and commits the destination schema and rows together after checking counts.
+4. In the private SQL editor, check totals with `SELECT (SELECT count(*) FROM users) AS accounts, (SELECT count(*) FROM readings) AS readings, (SELECT count(*) FROM sessions) AS sessions;`. Compare with the transfer output. Expect zero sessions. Keep the original volume and remove the temporary `.env.private` file once verified. A separate private app would need its own server connection and fresh sign-ins to use this snapshot.

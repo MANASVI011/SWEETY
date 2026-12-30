@@ -11,7 +11,8 @@
     "seed": "node --env-file=.env db/seed.mjs",
     "browser": "tsx --env-file=.env server/browser.ts",
     "seed:december": "node --env-file-if-exists=.env db/fill-demo.mjs",
-    "db:deploy": "node db/deploy.mjs"
+    "db:deploy": "node db/deploy.mjs",
+    "copy:private": "node --env-file=.env --env-file=.env.private db/copy-private.mjs"
   },
   "keywords": [],
   "author": "",
