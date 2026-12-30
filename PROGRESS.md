@@ -75,8 +75,8 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 
 - [x] Vercel API entry point, static build, managed PostgreSQL settings and dedicated schema setup.
 - [x] Local deployment rehearsal on PostgreSQL with a restricted login, including repeated setup, nonempty database refusal, registration, session cookies, report reads, writes and logout. Build, 21 automated checks and Chromium passed.
-- [ ] Connect a dedicated Neon database and verify the Vercel production deployment.
-- [ ] Confirm external access in a signed-out browser before sharing a live URL.
+- [x] Connected a dedicated Neon database to Vercel production and verified the live app.
+- [x] Confirmed external access in a fresh browser session without Vercel credentials.
 
 ### Optional private migration
 
@@ -87,6 +87,10 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 
 - [x] A fresh installation now seeds only Sweety Demo. The previous two fixtures are retired. Repeated setup preserved one account and 68 readings on an isolated PostgreSQL database.
 - [x] Build and all 21 automated checks passed. The browser test signed in with the new reviewer password, checked all three reports, 16 December chart points and all 14 History pages including three rows on the last page. It also checked a separate account on mobile.
-- [ ] Verify the same checks against a live Vercel deployment with its own Neon project.
-
 - [x] Updated 14 screenshots and sampled the new 134-second captioned walkthrough using the same December reviewer login.
+
+## Phase 7 · Live verification passed on 30 December 2026
+
+- [x] [Production](https://sweety-zeta.vercel.app) built from GitHub main. Vercel runs the API in Singapore. Production alone is connected to the dedicated Neon database. The initial build created one fictional reviewer.
+- [x] The public health check returned ready. An unauthenticated readings request returned 401. A fresh Chromium session signed in, verified all three reports on 30 December, the 16 December chart points, and all 14 History pages, then signed out.
+- [x] Confirmed the session cookie was Secure and HttpOnly. Added a temporary reading on 14 December, verified a duplicate returned 409, edited the reading and read it back, then deleted it. Compared all 68 records before and after, and verified a 401 after logout.

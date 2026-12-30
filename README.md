@@ -2,7 +2,7 @@
 
 A personal glucose journal built with React, TypeScript, Vite, Express and PostgreSQL 16.
 
-[Phase results and manual checklist](PROGRESS.md) · [Screenshots](screenshots/) · [Download the captioned demo (2 min 14 s)](demo/Sweety-demo.mp4)
+[Open the live demo](https://sweety-zeta.vercel.app) · [Reviewer login](#reviewer-logins) · [Phase results and manual checklist](PROGRESS.md) · [Screenshots](screenshots/) · [Download the captioned demo (2 min 14 s)](demo/Sweety-demo.mp4)
 
 ![Daily report](screenshots/02-daily.png)
 
@@ -101,4 +101,4 @@ Use 30 December 2026. Daily should show 114.0 mg/dl for four readings. Month to 
 
 ## Notes
 
-Dates use Asia/Kolkata for today and SQL DATE for calendar days. The monthly report means the complete previous calendar month. The demo is intended for local use with fictional data. Compose can serve the built app and PostgreSQL together. NODE_ENV=production enables Secure cookies and requires HTTPS. Before using real data I would add rate limits, session cleanup, a least-privilege application database role, password recovery and a privacy review. Monthly views plot daily averages by calendar day. Only recorded dates receive markers. The period average weights each reading equally. With more time I would add keyboard-focused component tests.
+Dates use Asia/Kolkata for today and SQL DATE for calendar days. The monthly report means the complete previous calendar month. The public demo runs on Vercel and Neon PostgreSQL in Singapore. Use fictional data only. Local installations have their own PostgreSQL database. Compose can serve the built app and PostgreSQL together. NODE_ENV=production enables Secure cookies and requires HTTPS. Before using real data I would add rate limits, session cleanup, a least-privilege application database role, password recovery and a privacy review. Monthly views plot daily averages by calendar day. Only recorded dates receive markers. The period average weights each reading equally. With more time I would add keyboard-focused component tests.
