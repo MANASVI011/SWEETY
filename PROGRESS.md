@@ -94,3 +94,8 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 - [x] [Production](https://sweety-zeta.vercel.app) built from GitHub main. Vercel runs the API in Singapore. Production alone is connected to the dedicated Neon database. The initial build created one fictional reviewer.
 - [x] The public health check returned ready. An unauthenticated readings request returned 401. A fresh Chromium session signed in, verified all three reports on 30 December, the 16 December chart points, and all 14 History pages, then signed out.
 - [x] Confirmed the session cookie was Secure and HttpOnly. Added a temporary reading on 14 December, verified a duplicate returned 409, edited the reading and read it back, then deleted it. Compared all 68 records before and after, and verified a 401 after logout.
+
+## Shared localhost mode
+
+- [x] Verified the deployed reviewer through localhost:5174, including three reports and all 14 history pages. A temporary account registered on the website signed in locally. An edit from localhost appeared on the website after reload. Another account could neither edit nor delete the temporary account's reading. Removed the test account. Confirmed 68 reviewer entries and bcrypt storage in Neon.
+- [x] Checked the build, 21 automated tests and isolated Chromium regression. The default Docker workflow and test database remain independent of the hosted demo.

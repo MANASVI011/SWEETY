@@ -8,11 +8,17 @@ A personal glucose journal built with React, TypeScript, Vite, Express and Postg
 
 [Hosted demo setup with Vercel and Neon](DEPLOY.md)
 
+## Run the local UI with live data
+
+With Node 24 in the repository folder, run `npm ci` and `npm run shared`. Open [localhost:5174](http://localhost:5174) and use the [reviewer login](#reviewer-logins). This starts React locally and sends API requests to the deployed Sweety server. It uses the same Neon records and sign-in credentials as the public demo. It needs internet access. No local database, Docker, Vercel account or secret is required.
+
+**Changes are live.** Use fictional data only. Localhost and the website have independent sign-in sessions. Accounts that exist only in your old Docker volume stay there. To use this mode with `npm run client`, set `SWEETY_USE_LIVE_API=true` in the root `.env` and restart Vite. Leave this off for working on the local backend. Never put database URLs in client code.
+
 ## Docker quick start
 
-Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo accounts and serves the built frontend and API. Run `docker compose stop` before switching to local development.
+Clone the project with `git clone https://github.com/MANASVI011/SWEETY.git` and run `cd SWEETY`. With Docker Compose v2 running, create .env as described in step 3 below, then run `docker compose up --build -d --wait`. Visit http://localhost:3000. The app initializes PostgreSQL, seeds the demo account and serves the built frontend and API. Run `docker compose stop` before switching to local development.
 
-## Run locally
+## Run locally with an isolated database
 
 1. Install Node.js 24 with npm, Git and Docker Desktop or Docker Engine with Compose v2. Start Docker. Open a terminal in the directory containing package.json.
 2. Run `node -v`, `npm -v`, `docker info` and `docker compose version` to confirm your tools are ready.
@@ -69,6 +75,8 @@ Run `npm run seed` or restart the rebuilt Compose app to create the reviewer if 
 | NODE_ENV | development locally. test selects sweety_test for the server and seed. production requires HTTPS |
 | LISTEN_HOST and SERVE_CLIENT | Local API defaults to 127.0.0.1 and false. Compose overrides both to serve the frontend within the container |
 | TEST_PORT | Browser test server port, default 3031 |
+| SWEETY_USE_LIVE_API | Optional. Set true to use the hosted API on localhost:5174. Defaults to false |
+| DATABASE_URL, DATABASE_URL_UNPOOLED | Production database URLs supplied by the Neon integration. Never needed for shared mode |
 | SWEETY_URL | Optional browser script URL. Export it in the shell if TEST_PORT changes |
 
 ## How it works

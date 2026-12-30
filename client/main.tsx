@@ -36,10 +36,17 @@ type Report = {
   avg: number;
   items: Entry[];
 };
-const demoNotice = import.meta.env.PROD && (
+const demoNotice = import.meta.env.SHARED_API ? (
   <p className="demo-note">
-    Demo only. Use fictional names, emails and readings.
+    Shared demo. Changes here also appear on the live site. Use fictional data
+    only.
   </p>
+) : (
+  import.meta.env.PROD && (
+    <p className="demo-note">
+      Demo only. Use fictional names, emails and readings.
+    </p>
+  )
 );
 const brand = (
   <strong className="brand">

@@ -6,6 +6,7 @@
     "db": "node --env-file=.env db/setup.mjs",
     "server": "tsx watch --env-file=.env server/index.ts",
     "client": "vite client",
+    "shared": "vite client --mode shared",
     "build": "tsc && vite build client",
     "test": "tsx --env-file=.env --test server/*.test.ts tests/*.test.tsx",
     "seed": "node --env-file=.env db/seed.mjs",
@@ -19,6 +20,8 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "@fontsource-variable/fraunces": "^6.0.2",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "express": "^5.3.0",
