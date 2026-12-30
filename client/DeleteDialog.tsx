@@ -1,3 +1,5 @@
+import { display } from "./journal";
+import { Trash2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { slots } from "../shared/readings";
 import type { Entry } from "./ReadingForm";
@@ -24,9 +26,12 @@ export function DeleteDialog({ item, busy, error, onClose, onConfirm }: Props) {
       }}
     >
       <div className="confirm">
-        <h2 id="delete-title">Delete this reading?</h2>
+        <h2 id="delete-title">
+          <Trash2 />
+          Delete this reading?
+        </h2>
         <p>
-          {slots[item.slot]} · {item.date}
+          {slots[item.slot]} · {display(item.date)}
         </p>
         <strong>{item.value} mg/dl</strong>
         <p>This will also update your reports. You can’t undo this action.</p>

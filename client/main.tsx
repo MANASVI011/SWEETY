@@ -8,25 +8,38 @@ import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Droplet,
-  Sunrise,
-  Coffee,
-  Sun,
-  Moon,
   Plus,
   Pencil,
   Trash2,
   LogOut,
   Activity,
+  ArrowRight,
+  ArrowUpRight,
+  ArrowDownRight,
+  CalendarDays,
+  CalendarRange,
+  CalendarClock,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Eye,
+  EyeOff,
+  Play,
+  LockKeyhole,
+  UserRound,
+  Mail,
+  Check,
+  ClipboardList,
+  CalendarCheck2,
+  LoaderCircle,
 } from "lucide-react";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/fraunces/wght-italic.css";
 import "./style.css";
+import { DailyChart } from "./DailyChart";
 
-const icons = [Sunrise, Coffee, Sun, Moon];
-const display = (d: string) =>
-  new Date(d + "T00:00:00").toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+import { icons, display } from "./journal";
 type Report = {
   start: string;
   end: string;
@@ -50,7 +63,7 @@ const demoNotice = import.meta.env.SHARED_API ? (
 );
 const brand = (
   <strong className="brand">
-    <Droplet fill="currentColor" />
+    <img src="/mark.svg" alt="" width="34" height="38" />
     Sweety
   </strong>
 );
@@ -76,7 +89,28 @@ function App() {
       });
     return () => window.removeEventListener("session-expired", expired);
   }, []);
-  if (name === null) return <main>Loading…</main>;
+  async function authenticate(fields: Record<string, FormDataEntryValue>) {
+    wait(true);
+    warn("");
+    try {
+      const account = await api(
+        "auth/" + (signup ? "register" : "login"),
+        "POST",
+        fields,
+      );
+      user(account.name);
+    } catch (e: any) {
+      warn(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  if (name === null)
+    return (
+      <main className="loading">
+        <LoaderCircle className="spin" /> Opening Sweety…
+      </main>
+    );
   if (name)
     return (
       <Dashboard
@@ -90,91 +124,183 @@ function App() {
     );
   return (
     <main className="auth">
-      {brand}
-      <form
-        key={String(signup)}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          wait(true);
-          warn("");
-          try {
-            user(
-              (
-                await api(
-                  "auth/" + (signup ? "register" : "login"),
-                  "POST",
-                  Object.fromEntries(new FormData(e.currentTarget)),
-                )
-              ).name,
-            );
-          } catch (e: any) {
-            warn(e.message);
-          } finally {
-            wait(false);
-          }
-        }}
-      >
-        <h1>{signup ? "Create account" : "Welcome back"}</h1>
-        <p>
-          {signup
-            ? "Start your personal glucose log."
-            : "Sign in to your glucose journal."}
-        </p>
-        {demoNotice}
-        {signup && (
-          <label>
-            Name
-            <input name="name" required maxLength={80} />
-          </label>
-        )}
-        <label>
-          Email
-          <input name="email" type="email" required />
-        </label>
-        <div className="password">
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            autoComplete={signup ? "new-password" : "current-password"}
-            type={visible ? "text" : "password"}
-            name="password"
-            required
-            minLength={signup ? 8 : 1}
-            placeholder={signup ? "At least 8 characters" : ""}
-          />
-          <button
-            type="button"
-            className="plain"
-            aria-label={visible ? "Hide password" : "Show password"}
-            onClick={() => reveal(!visible)}
-          >
-            {visible ? "Hide" : "Show"}
-          </button>
+      <aside className="vista">
+        {brand}
+        <div className="cover">
+          <h2>
+            Your glucose,
+            <br />
+            <em>at a glance.</em>
+          </h2>
+          <p>Log your readings, spot patterns and see how your days compare.</p>
         </div>
-        <div role="alert">{error}</div>
-        <button disabled={busy}>
-          {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
-        </button>
-        <button
-          disabled={busy}
-          className="plain"
-          type="button"
-          onClick={() => {
-            toggle(!signup);
-            reveal(false);
-            warn("");
+      </aside>
+      <div className="signin">
+        <form
+          key={String(signup)}
+          onSubmit={(e) => {
+            e.preventDefault();
+            authenticate(Object.fromEntries(new FormData(e.currentTarget)));
           }}
         >
-          {signup ? "Already registered? Sign in" : "Create an account"}
-        </button>
-      </form>
+          <h1>{signup ? "Create account" : "Welcome back"}</h1>
+          <p>
+            {signup
+              ? "Start your personal glucose journal."
+              : "Sign in to your glucose journal."}
+          </p>
+          {signup && (
+            <label>
+              Name
+              <div className="field">
+                <UserRound />
+                <input
+                  name="name"
+                  autoComplete="name"
+                  placeholder="Your name"
+                  required
+                  maxLength={80}
+                />
+              </div>
+            </label>
+          )}
+          <label>
+            Email
+            <div className="field">
+              <Mail />
+              <input
+                name="email"
+                autoComplete="email"
+                type="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+          </label>
+          <label htmlFor="password">Password</label>
+          <div className="field">
+            <LockKeyhole />
+            <input
+              id="password"
+              autoComplete={signup ? "new-password" : "current-password"}
+              type={visible ? "text" : "password"}
+              name="password"
+              required
+              minLength={signup ? 8 : 1}
+              placeholder={
+                signup ? "At least 8 characters" : "Enter your password"
+              }
+            />
+            <button
+              type="button"
+              className="plain"
+              aria-label={visible ? "Hide password" : "Show password"}
+              onClick={() => reveal(!visible)}
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </button>
+          </div>
+          <div role="alert">{error}</div>
+          <button disabled={busy} className="submit">
+            {busy ? "Please wait…" : signup ? "Create account" : "Sign in"}
+            <ArrowRight />
+          </button>
+          {!signup && (
+            <button
+              type="button"
+              disabled={busy}
+              className="secondary demo"
+              onClick={() =>
+                authenticate({
+                  email: "user@example.test",
+                  password: "12345678",
+                })
+              }
+            >
+              <Play />
+              Try the demo
+            </button>
+          )}
+          <div className="toggle">
+            {signup ? "Already registered?" : "New to Sweety?"}{" "}
+            <button
+              disabled={busy}
+              className="link"
+              type="button"
+              onClick={() => {
+                toggle(!signup);
+                reveal(false);
+                warn("");
+              }}
+            >
+              {signup ? "Sign in" : "Create an account"}
+            </button>
+          </div>
+          {demoNotice}
+        </form>
+      </div>
     </main>
+  );
+}
+
+function DateControl({
+  day,
+  change,
+}: {
+  day: string;
+  change: (value: string) => void;
+}) {
+  const shift = (step: number) => {
+    const next = new Date((day || today()) + "T00:00:00Z");
+    next.setUTCDate(next.getUTCDate() + step);
+    change(next.toISOString().slice(0, 10));
+  };
+  return (
+    <div className="date-bar">
+      <button
+        className="plain"
+        aria-label="Previous day"
+        disabled={day === "0001-02-01"}
+        onClick={() => shift(-1)}
+      >
+        <ChevronLeft />
+      </button>
+      <label>
+        <CalendarDays />
+        {day ? display(day) : "Choose date"}
+        <input
+          aria-label="Selected date"
+          type="date"
+          value={day}
+          max={today()}
+          min="0001-02-01"
+          onChange={(e) => change(e.target.value)}
+          onClick={(e) => e.currentTarget.showPicker?.()}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              e.currentTarget.showPicker?.();
+            }
+          }}
+        />
+      </label>
+      <button
+        className="plain"
+        aria-label="Next day"
+        disabled={!day || day >= today()}
+        onClick={() => shift(1)}
+      >
+        <ChevronRight />
+      </button>
+    </div>
   );
 }
 
 function Dashboard({ name, exit }: { name: string; exit: () => void }) {
   const [history, browse] = useState(false);
-  const [day, date] = useState(today);
+  const [day, date] = useState(() =>
+    name === "Sweety Demo" && today() >= "2026-12-30" ? "2026-12-30" : today(),
+  );
   const [type, tab] = useState("daily");
   const [report, show] = useState<Report>();
   const [revision, reload] = useState(0);
@@ -238,61 +364,86 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
       <header>
         <section>
           {brand}
-          <button
-            className="plain"
-            disabled={busy}
-            onClick={() =>
-              perform(async () => {
-                await api("auth/logout", "POST");
-                exit();
-              })
-            }
-          >
-            <LogOut />
-            Sign out
-          </button>
+          <div className="profile">
+            <span className="avatar">
+              {name
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((w) => w[0])
+                .join("")
+                .toUpperCase()}
+            </span>
+            <span className="greeting">Hello, {name}</span>
+            <button
+              className="plain signout"
+              aria-label="Sign out"
+              disabled={busy}
+              onClick={() =>
+                perform(async () => {
+                  await api("auth/logout", "POST");
+                  exit();
+                })
+              }
+            >
+              <LogOut />
+              <span>Sign out</span>
+            </button>
+          </div>
         </section>
       </header>
-      <main>
+      <main className="journal">
         <div role="status" className="notice">
+          {notice && <Check />}
           {notice}
         </div>
-        {demoNotice}
-        <section className="intro">
-          <div>
-            <p>Hello, {name}</p>
-            <h1>Glucose journal</h1>
-          </div>
-          {!history && (
-            <input
-              aria-label="Selected date"
-              type="date"
-              value={day}
-              max={today()}
-              onChange={(e) => date(e.target.value)}
-            />
-          )}
-        </section>
-        <nav>
-          {["Daily", "Month to date", "Previous month"].map((title, n) => {
-            const key = ["daily", "mtd", "monthly"][n];
-            return (
-              <button
-                key={key}
-                aria-pressed={!history && type === key}
-                onClick={() => {
-                  browse(false);
-                  tab(key);
-                }}
-              >
-                {title}
-              </button>
-            );
-          })}
-          <button aria-pressed={history} onClick={() => browse(true)}>
-            History
+        <section className={history ? "intro browsing" : "intro"}>
+          <h1>Glucose journal</h1>
+          {!history && <DateControl day={day} change={date} />}
+          <button
+            className="add"
+            disabled={busy || !day}
+            onClick={() => {
+              warn("");
+              edit({
+                slot:
+                  daily && !history ? (rows.find((r) => !r.id)?.slot ?? 0) : 0,
+                value: "",
+                date: day || today(),
+              });
+            }}
+          >
+            <Plus />
+            Add reading
           </button>
+        </section>
+        <nav aria-label="Reports">
+          {["Daily", "Month to date", "Previous month", "History"].map(
+            (title, n) => {
+              const key = ["daily", "mtd", "monthly", "history"][n];
+              const Icon = [
+                CalendarCheck2,
+                CalendarRange,
+                CalendarClock,
+                Clock3,
+              ][n];
+              return (
+                <button
+                  key={key}
+                  aria-pressed={n === 3 ? history : !history && type === key}
+                  onClick={() => {
+                    browse(n === 3);
+                    if (n !== 3) tab(key);
+                  }}
+                >
+                  <Icon />
+                  {title}
+                </button>
+              );
+            },
+          )}
         </nav>
+        {history && error && <div role="alert">{error}</div>}
         {history ? (
           <History
             select={(d) => {
@@ -318,119 +469,152 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
               )
             ) : (
               <>
-                <article>
-                  <section>
-                    <b>
-                      <Activity /> {display(report.start)}
-                      {!daily && " – " + display(report.end)}
-                    </b>
-                    <small>mg/dl</small>
-                  </section>
+                <article className="summary">
+                  <b>
+                    <CalendarDays />
+                    {display(report.start)}
+                    {!daily && " – " + display(report.end)}
+                  </b>
                   {report.count ? (
                     <div className="stats">
                       {["Average", "Lowest", "Highest", "Readings"].map(
-                        (label, i) => (
-                          <div key={label}>
-                            {label}
-                            <strong>
-                              {
-                                [
-                                  report.avg.toFixed(1),
-                                  report.min,
-                                  report.max,
-                                  report.count,
-                                ][i]
-                              }
-                            </strong>
-                          </div>
-                        ),
+                        (label, i) => {
+                          const Icon = [
+                            Activity,
+                            ArrowDownRight,
+                            ArrowUpRight,
+                            ClipboardList,
+                          ][i];
+                          return (
+                            <div key={label}>
+                              <span>
+                                <Icon />
+                                {label}
+                              </span>
+                              <strong>
+                                {
+                                  [
+                                    report.avg.toFixed(1),
+                                    report.min,
+                                    report.max,
+                                    report.count,
+                                  ][i]
+                                }
+                              </strong>
+                              {i < 3 ? (
+                                <small>mg/dl</small>
+                              ) : daily ? (
+                                <small>of 4</small>
+                              ) : null}
+                            </div>
+                          );
+                        },
                       )}
                     </div>
                   ) : (
-                    <p>No readings for this {daily ? "day" : "period"} yet.</p>
+                    <div className="empty">
+                      <h2>
+                        No readings for this {daily ? "day" : "period"} yet.
+                      </h2>
+                      <p>
+                        {daily
+                          ? "Choose a time slot below to start your log."
+                          : "Select a different date to see more readings."}
+                      </p>
+                    </div>
                   )}
                 </article>
                 {!daily && report.count > 0 && (
                   <Trend items={report.items} end={report.end} />
                 )}
-                <section>
-                  <h2>{daily ? "Daily readings" : "Reading history"}</h2>
-                  <button
-                    disabled={busy}
-                    onClick={() => {
-                      warn("");
-                      edit({
-                        slot: rows.find((r) => !r.id)?.slot ?? 0,
-                        value: "",
-                        date: day,
-                      });
-                    }}
-                  >
-                    <Plus />
-                    Add reading
-                  </button>
-                </section>
-                <div className="list">
-                  {rows.map((r) => {
-                    const Icon = icons[r.slot],
-                      label = slots[r.slot];
-                    return (
-                      <section key={r.id || "s" + r.slot}>
-                        <span className={"icon i" + r.slot}>
-                          <Icon />
-                        </span>
-                        <div className="title">
-                          {label}
-                          {!daily && <small>{display(r.date)}</small>}
-                        </div>
-                        {r.id ? (
-                          <>
-                            <b>
-                              {r.value} <small>mg/dl</small>
-                            </b>
-                            <button
-                              className="plain"
-                              disabled={busy}
-                              aria-label={"Edit " + label}
-                              onClick={() => {
-                                warn("");
-                                edit(r);
-                              }}
-                            >
-                              <Pencil />
-                            </button>
-                            <button
-                              className="plain"
-                              disabled={busy}
-                              aria-label={"Delete " + label}
-                              onClick={() => {
-                                warn("");
-                                ask(r);
-                              }}
-                            >
-                              <Trash2 />
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            className="plain"
-                            onClick={() => {
-                              warn("");
-                              edit(r);
-                            }}
+                <div className={daily ? "columns" : "monthly"}>
+                  {(daily || report.count > 0) && (
+                    <div className="panel entries">
+                      <section className="panel-head">
+                        <h2>
+                          <Droplet />
+                          {daily ? "Daily readings" : "Reading history"}
+                        </h2>
+                        {daily && (
+                          <div
+                            className="progress"
+                            aria-label={report.count + " of 4 readings"}
                           >
-                            <Plus />
-                            Add
-                          </button>
+                            {slots.map((s, i) => (
+                              <i
+                                key={s}
+                                className={i < report.count ? "filled" : ""}
+                              />
+                            ))}
+                          </div>
                         )}
                       </section>
-                    );
-                  })}
+                      <div className="list">
+                        {rows.map((r) => {
+                          const Icon = icons[r.slot],
+                            label = slots[r.slot];
+                          return (
+                            <section key={r.id || "s" + r.slot}>
+                              <span className={"icon i" + r.slot}>
+                                <Icon />
+                              </span>
+                              <div className="title">
+                                {label}
+                                {!daily && <small>{display(r.date)}</small>}
+                              </div>
+                              {r.id ? (
+                                <>
+                                  <b>
+                                    {r.value} <small>mg/dl</small>
+                                  </b>
+                                  <button
+                                    className="plain"
+                                    disabled={busy}
+                                    aria-label={"Edit " + label}
+                                    onClick={() => {
+                                      warn("");
+                                      edit(r);
+                                    }}
+                                  >
+                                    <Pencil />
+                                  </button>
+                                  <button
+                                    className="plain"
+                                    disabled={busy}
+                                    aria-label={"Delete " + label}
+                                    onClick={() => {
+                                      warn("");
+                                      ask(r);
+                                    }}
+                                  >
+                                    <Trash2 />
+                                  </button>
+                                </>
+                              ) : (
+                                <button
+                                  className="plain"
+                                  onClick={() => {
+                                    warn("");
+                                    edit(r);
+                                  }}
+                                >
+                                  <Plus />
+                                  Add
+                                </button>
+                              )}
+                            </section>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                  {daily && <DailyChart items={report.items} />}
                 </div>
               </>
             )}
           </>
-        )}{" "}
+        )}
+        {demoNotice}
       </main>
       {remove && (
         <DeleteDialog
@@ -480,6 +664,7 @@ function Dashboard({ name, exit }: { name: string; exit: () => void }) {
                 );
                 edit(undefined);
                 notify(draft.id ? "Reading updated." : "Reading saved.");
+                browse(false);
                 tab("daily");
                 date(data.date);
                 refresh();

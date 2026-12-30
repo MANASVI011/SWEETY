@@ -43,7 +43,7 @@ If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting t
 
 ## Reviewer logins
 
-A fresh installation creates one fictional reviewer. These credentials are public and intentionally simple. Do not use this password for a real account or for PostgreSQL. Anyone with the shared login can change its journal.
+Select **Try the demo** to open the seeded journal or enter the details below. A fresh installation creates one fictional reviewer. These credentials are public and intentionally simple. Do not use this password for a real account or for PostgreSQL. Anyone with the shared login can change its journal.
 
 | Name | Email | Password | Select this date |
 | --- | --- | --- | --- |
@@ -57,9 +57,9 @@ Run `npm run seed` or restart the rebuilt Compose app to create the reviewer if 
 
 ## Demo in two minutes
 
-1. Select 30 December 2026. Morning (fasting), After breakfast, After lunch and After dinner show 88, 116, 128 and 124 mg/dl. Verify average 114.0, low 88, high 128 and count 4.
+1. Select 30 December 2026. Use the calendar or the day arrows to navigate. Morning (fasting), After breakfast, After lunch and After dinner show 88, 116, 128 and 124 mg/dl. Verify average 114.0, low 88, high 128 and count 4.
 2. Try Add reading with 95. The full day error preserves the form. Close it.
-3. Month to date covers 1–30 December with 64 readings and 16 chart points. Previous month covers 1–30 November with four readings. Open History and try Next and Previous.
+3. Month to date covers 1–30 December with 64 readings and 16 chart points. Previous month covers 1–30 November with four readings. Hover over, tap or focus a point to inspect its date and average. Open History and try Next and Previous.
 4. Return to Daily and choose 14 December 2026. Add 92 for Morning. Try adding Morning again to see the duplicate warning. Close the dialog.
 5. Edit 92 to 115, then delete the entry and confirm the empty state. Sign out. Use a second account to verify isolation.
 

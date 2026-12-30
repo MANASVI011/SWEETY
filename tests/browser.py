@@ -13,6 +13,7 @@ with sync_playwright() as tool:
  def shot(name):p.evaluate('document.activeElement.blur()');p.screenshot(path='screenshots/'+name+'.png',full_page=True)
  def day(d):p.get_by_label('Selected date').fill(d)
  see('Sign in')
+ p.evaluate('document.fonts.ready')
  shot('01-login')
  click('Show password')
  assert p.locator('#password').get_attribute('type')=='text'
@@ -23,9 +24,14 @@ with sync_playwright() as tool:
  click('Sign in')
  see('Glucose journal')
  day('2026-12-30')
- see('30 Dec 2026')
+ p.locator('article b',has_text='30 Dec 2026').wait_for()
  assert p.locator('.stats strong').all_text_contents()==['114.0','88','128','4']
+ assert p.locator('.plot circle').count()==4
  shot('02-daily')
+ click('Previous day')
+ p.locator('article b',has_text='29 Dec 2026').wait_for()
+ click('Next day')
+ p.locator('article b',has_text='30 Dec 2026').wait_for()
  click('Add reading')
  field('value','95')
  click('Save reading')
@@ -40,8 +46,8 @@ with sync_playwright() as tool:
  click('Previous month')
  see('1 Nov 2026 – 30 Nov 2026')
  assert p.locator('figure circle').count()==2
- assert '100.0 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
- assert '124.0 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
+ assert '100.0 mg/dl' in p.locator('figure svg[role=img]').get_attribute('aria-label')
+ assert '124.0 mg/dl' in p.locator('figure svg[role=img]').get_attribute('aria-label')
  assert p.locator('.stats strong').all_text_contents()==['112.0','86','126','4']
  shot('05-previous')
  click('History')
@@ -70,7 +76,7 @@ with sync_playwright() as tool:
  p.keyboard.press('Enter')
  see('No readings for this day yet.')
  day('2026-12-30')
- see('30 Dec 2026')
+ p.locator('article b',has_text='30 Dec 2026').wait_for()
  shot('07-empty')
  click('Add reading')
  for value,message in [('', 'Please enter a glucose value.'),('39','Enter a whole number from 40 to 600 mg/dl.'),('601','Enter a whole number from 40 to 600 mg/dl.'),('90.1','Enter a whole number from 40 to 600 mg/dl.')]:

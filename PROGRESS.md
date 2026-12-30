@@ -99,3 +99,8 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 
 - [x] Verified the deployed reviewer through localhost:5174, including three reports and all 14 history pages. A temporary account registered on the website signed in locally. An edit from localhost appeared on the website after reload. Another account could neither edit nor delete the temporary account's reading. Removed the test account. Confirmed 68 reviewer entries and bcrypt storage in Neon.
 - [x] Checked the build, 21 automated tests and isolated Chromium regression. The default Docker workflow and test database remain independent of the hosted demo.
+
+## Interface refresh · Local checks passed
+
+- [x] New responsive sign-in, demo shortcut, day controls, daily chart, interactive monthly points, history and reading forms. Shared localhost displays a warning about editing the live demo.
+- [x] Production build, 21 automated tests and Chromium walkthrough passed. Checked daily chart values and date navigation. Used the demo shortcut in a separate desktop and mobile layout check across widths of 320, 375, 768, 915, 1366 and 1440 pixels.

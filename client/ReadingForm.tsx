@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X } from "lucide-react";
+import { X, Check, Droplet } from "lucide-react";
 import {
   today,
   slots,
@@ -53,7 +53,10 @@ export function ReadingForm({ draft, busy, error, close, save }: Props) {
       }}
     >
       <section>
-        <h2 id="reading-title">{draft.id ? "Edit" : "Add"} reading</h2>
+        <h2 id="reading-title">
+          <Droplet />
+          {draft.id ? "Edit" : "Add"} reading
+        </h2>
         <button
           disabled={busy}
           type="button"
@@ -98,7 +101,10 @@ export function ReadingForm({ draft, busy, error, close, save }: Props) {
         />
       </label>
       <div role="alert">{problem || error}</div>
-      <button disabled={busy}>{busy ? "Saving…" : "Save reading"}</button>
+      <button disabled={busy}>
+        <Check />
+        {busy ? "Saving…" : "Save reading"}
+      </button>
     </form>
   );
 }
