@@ -48,9 +48,9 @@ Confirmed the public default branch, README links, documented environment variab
 
 Use [the setup guide](README.md) with fictional information. Leave these boxes open until someone has run through the app manually.
 
-- [ ] Sign in as the seeded demo user. Select 15 October 2026. Check 80, 100, 120 and 130 mg/dl in slot order and a 107.5 average.
-- [ ] Confirm the fifth entry is rejected. Check that month to date shows six readings averaging 105.8 and previous month covers 1–30 September with four averaging 105.0.
-- [ ] Browse History in both directions. Open a date, then return to 2 October 2026.
+- [ ] Sign in as the seeded demo user. Select 30 December 2026. Check 88, 116, 128 and 124 mg/dl in slot order and a 114.0 average.
+- [ ] Confirm the fifth entry is rejected. Check that month to date shows 64 readings averaging 115.3 and previous month covers 1–30 November with four averaging 112.0.
+- [ ] Browse History in both directions. Open a date, then return to 14 December 2026.
 - [ ] Test blank, decimal, 39, 601 and future dates. Confirm that correcting the field clears its warning. Save 40 and edit to 600. Try a duplicate and confirm there is still only one reading.
 - [ ] Refresh the page, reselect the date and cancel deletion once before confirming. Check the empty report.
 - [ ] Sign out and create a second fictional account. Check the original account’s dates are empty for this user.
@@ -82,3 +82,9 @@ Checked 13 screenshots and sampled the captioned 134-second MP4 recorded with fi
 
 - [x] Tested the one-time copy using two local PostgreSQL databases with test data. Verified cancellation, exact preservation of two users and 14 readings, working ID sequences, zero transferred sessions and refusal to overwrite existing tables.
 - [ ] Transfer from the original Mac only if a separate private snapshot is needed. No personal data is required for the public demo.
+
+## Single reviewer update · Passed locally
+
+- [x] A fresh installation now seeds only Sweety Demo. The previous two fixtures are retired. Repeated setup preserved one account and 68 readings on an isolated PostgreSQL database.
+- [x] Build and all 21 automated checks passed. The browser test signed in with the new reviewer password, checked all three reports, 16 December chart points and all 14 History pages including three rows on the last page. It also checked a separate account on mobile.
+- [ ] Verify the same checks against a live Vercel deployment with its own Neon project.

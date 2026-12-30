@@ -30,32 +30,31 @@ npm run server
 ```
 
 5. Leave the server running. Open a second terminal in the same folder and run `npm run client`. Open the local URL Vite prints, usually http://localhost:5173. The Vite proxy sends /api to port 3000. Visit /api/health through Vite to check connectivity.
-6. Sign in with one of the fictional accounts below. The local seed leaves any existing account untouched. Use a new account for your own tests.
+6. Sign in with the fictional account below. The local seed leaves any existing account untouched. Use a new account for your own tests.
 7. Stop each terminal with Ctrl+C. Run `docker compose stop` to retain data. Next time run `docker compose up -d --wait db` and start the two servers again.
 
 If port 5434 is busy, change DB_PORT in .env and rerun Compose before starting the API. If Docker reports an authentication failure, check the password used when creating the volume. Running npm run db again safely creates missing tables. No manual SQL import is needed.
 
 ## Reviewer logins
 
-These public credentials are for fictional demo data on your local installation. Never store personal readings in either account.
+A fresh installation creates one fictional reviewer. These credentials are public and intentionally simple. Do not use this password for a real account or for PostgreSQL. Anyone with the shared login can change its journal.
 
 | Name | Email | Password | Select this date |
 | --- | --- | --- | --- |
-| Manasvi Demo | `manasvi.demo@example.test` | `SweetyDemo26!` | 30 December 2026 |
-| Maya | `maya2026@example.test` | `DemoOnly42!` | 15 October 2026 |
+| Sweety Demo | `user@example.test` | `12345678` | 30 December 2026 |
 
-[December screenshot](screenshots/14-december.png) · Manasvi Demo starts with four readings per day from 15–30 December inclusive and four November readings. On 30 December, Daily averages 114.0 mg/dl, Month to date averages 115.3 across 64 readings, and Previous month averages 112.0. The walkthrough video uses Maya.
+[December screenshot](screenshots/14-december.png) · Four readings per day from 15–30 December plus four November readings give 68 readings. History displays 14 pages of five or fewer entries. Only dates up to today in India are seeded.
 
 ### Existing local demo accounts
 
-Run `npm run seed` or restart the rebuilt Compose app to create missing demo accounts. This will not edit existing users. For an existing **fictional** account only, run `npm run seed:december` from the project folder or `docker compose exec app npm run seed:december` with the rebuilt Compose app running. Enter that account’s exact email and confirm when prompted. This adds synthetic data for missing slots on 15–30 December 2026, skipping future dates. Existing values and passwords are preserved. This operation does not create accounts, add November data or upload readings to GitHub. Do not mix sample readings with real health data.
+Run `npm run seed` or restart the rebuilt Compose app to create the reviewer if missing. This will not edit existing users. For an existing **fictional** account only, run `npm run seed:december` from the project folder or `docker compose exec app npm run seed:december` with the rebuilt Compose app running. Enter that account’s exact email and confirm when prompted. This adds synthetic data for missing slots on 15–30 December 2026, skipping future dates. Existing values and passwords are preserved. This operation does not create accounts, add November data or upload readings to GitHub. Do not mix sample readings with real health data.
 
 ## Demo in two minutes
 
-1. Select 15 October 2026. Morning (fasting), After breakfast, After lunch and After dinner show 80, 100, 120 and 130 mg/dl. Verify average 107.5, low 80, high 130 and count 4.
+1. Select 30 December 2026. Morning (fasting), After breakfast, After lunch and After dinner show 88, 116, 128 and 124 mg/dl. Verify average 114.0, low 88, high 128 and count 4.
 2. Try Add reading with 95. The full day error preserves the form. Close it.
-3. Month to date covers 1–15 October with six readings. Previous month covers 1–30 September with four readings.
-4. Return to Daily and choose 2 October 2026. Add 92 for Morning. Try adding Morning again to see the duplicate warning. Close the dialog.
+3. Month to date covers 1–30 December with 64 readings and 16 chart points. Previous month covers 1–30 November with four readings. Open History and try Next and Previous.
+4. Return to Daily and choose 14 December 2026. Add 92 for Morning. Try adding Morning again to see the duplicate warning. Close the dialog.
 5. Edit 92 to 115, then delete the entry and confirm the empty state. Sign out. Use a second account to verify isolation.
 
 [Browse all screenshots](screenshots/)
@@ -75,7 +74,7 @@ Run `npm run seed` or restart the rebuilt Compose app to create missing demo acc
 ## How it works
 
 - db/setup.mjs creates sweety_test and applies db/schema.sql to sweety and sweety_test. PostgreSQL constrains glucose and permits slots 0–3 in display order. Uniqueness across owner, date and slot prevents duplicates under concurrent requests and limits each day to four readings.
-- server/app.ts handles POST /api/auth/register, /login and /logout under /api/auth, plus GET /api/auth/me. Registration signs in immediately. Emails are trimmed and lowercased. Passwords require eight characters and at most 72 UTF-8 bytes for bcrypt. Only hashes are stored. A random HttpOnly SameSite=Strict cookie identifies a revocable seven-day session by its digest. Mutations require JSON, including an empty JSON object for logout and deletion.
+- server/app.ts handles POST /api/auth/register, /login and /logout under /api/auth, plus GET /api/auth/me. Registration signs in immediately. Emails are trimmed and lowercased. Passwords require eight characters and at most 72 UTF-8 bytes for bcrypt. Registration uses bcrypt with a random salt and cost 12. Login uses bcrypt.compare against the stored hash. There is no character-class requirement. A random HttpOnly SameSite=Strict cookie identifies a revocable seven-day session by its digest. Mutations require JSON, including an empty JSON object for logout and deletion.
 - server/readings.ts takes ownership from the session. GET /api/readings?date=2026-10-15 lists a day. POST /api/readings and PATCH /api/readings/:id accept the full object `{"date":"2026-10-15","slot":0,"value":80}`. DELETE /api/readings/:id removes one owned record. Missing and inaccessible IDs both return 404.
 - `GET /api/readings?page=1&limit=20` returns page, limit, total and items in descending date order and then slot order. Page starts at 1. Limit defaults to 20 and accepts 1–100. The History tab requests five at a time and View day opens the associated daily report. A date query alone preserves the original array response.
 - GET /api/reports?type=monthly&date=2026-10-15 accepts daily, mtd or monthly. Inclusive date bounds select at most 124 rows, so the server can calculate all statistics from the same result. Empty ranges return null statistics. The UI formats averages to one decimal.
@@ -98,7 +97,7 @@ In another terminal run `/tmp/sweety-check/bin/python tests/browser.py`. This us
 
 ## Manual acceptance checks
 
-Use 15 October 2026. Daily should show 107.5 mg/dl for four readings. Month to date should show 105.8 for six. Previous month should cover 1–30 September and show 105.0 for four. History should open each recorded day. Try 39, 40, 600, 601, a decimal, a blank value and a future date on an empty day. Sign out and check that a second account has its own journal.
+Use 30 December 2026. Daily should show 114.0 mg/dl for four readings. Month to date should show 115.3 for 64. Previous month should cover 1–30 November and show 112.0 for four. History should open each recorded day. Try 39, 40, 600, 601, a decimal, a blank value and a future date on an empty day. Sign out and check that a second account has its own journal.
 
 ## Notes
 

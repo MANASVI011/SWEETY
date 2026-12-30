@@ -18,13 +18,13 @@ with sync_playwright() as tool:
  assert p.locator('#password').get_attribute('type')=='text'
  click('Hide password')
  assert p.locator('#password').get_attribute('type')=='password'
- field('email','maya2026@example.test')
- field('password','DemoOnly42!')
+ field('email','user@example.test')
+ field('password','12345678')
  click('Sign in')
  see('Glucose journal')
- day('2026-10-15')
- see('15 Oct 2026')
- assert p.locator('.stats strong').all_text_contents()==['107.5','80','130','4']
+ day('2026-12-30')
+ see('30 Dec 2026')
+ assert p.locator('.stats strong').all_text_contents()==['114.0','88','128','4']
  shot('02-daily')
  click('Add reading')
  field('value','95')
@@ -33,25 +33,31 @@ with sync_playwright() as tool:
  shot('03-limit')
  click('Close')
  click('Month to date')
- see('1 Oct 2026 – 15 Oct 2026')
- assert p.locator('.stats strong').all_text_contents()==['105.8','80','130','6']
+ see('1 Dec 2026 – 30 Dec 2026')
+ assert p.locator('.stats strong').all_text_contents()==['115.3','84','148','64']
+ assert p.locator('figure circle').count()==16
  shot('04-month-to-date')
  click('Previous month')
- see('1 Sept 2026 – 30 Sept 2026')
+ see('1 Nov 2026 – 30 Nov 2026')
  assert p.locator('figure circle').count()==2
- assert '91.5 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
- assert '118.5 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
- assert p.locator('.stats strong').all_text_contents()==['105.0','82','127','4']
+ assert '100.0 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
+ assert '124.0 mg/dl' in p.locator('figure svg').get_attribute('aria-label')
+ assert p.locator('.stats strong').all_text_contents()==['112.0','86','126','4']
  shot('05-previous')
  click('History')
- see('Page 1 of 3')
+ see('Page 1 of 14')
  click('Next')
- see('Page 2 of 3')
+ see('Page 2 of 14')
  shot('13-history')
+ for n in range(3,15):
+  click('Next')
+  see(f'Page {n} of 14')
+ assert p.get_by_role('button', name='Next', exact=True).is_disabled()
+ assert p.get_by_role('button', name='View day', exact=True).count()==3
  click('Previous')
- see('Page 1 of 3')
+ see('Page 13 of 14')
  click('Daily')
- see('107.5')
+ see('114.0')
  p.set_viewport_size({'width':375,'height':850})
  shot('06-mobile')
  assert p.evaluate('document.documentElement.scrollWidth<=375')
@@ -63,8 +69,8 @@ with sync_playwright() as tool:
  field('password','TestDemo123!')
  p.keyboard.press('Enter')
  see('No readings for this day yet.')
- day('2026-10-15')
- see('15 Oct 2026')
+ day('2026-12-30')
+ see('30 Dec 2026')
  shot('07-empty')
  click('Add reading')
  for value,message in [('', 'Please enter a glucose value.'),('39','Enter a whole number from 40 to 600 mg/dl.'),('601','Enter a whole number from 40 to 600 mg/dl.'),('90.1','Enter a whole number from 40 to 600 mg/dl.')]:
@@ -74,7 +80,7 @@ with sync_playwright() as tool:
  field('date','2999-01-01')
  click('Save reading')
  see('Date cannot be in the future.')
- field('date','2026-10-15')
+ field('date','2026-12-30')
  field('value','92')
  assert p.get_by_role('alert').inner_text()==''
  shot('11-add')
@@ -99,7 +105,7 @@ with sync_playwright() as tool:
  click('Save reading')
  see('115.0')
  p.reload()
- see('Glucose journal');day('2026-10-15')
+ see('Glucose journal');day('2026-12-30')
  see('115.0')
  click('Delete Morning (fasting)')
  see('Delete this reading?')
